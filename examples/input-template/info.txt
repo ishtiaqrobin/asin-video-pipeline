@@ -1,0 +1,116 @@
+Keyword:
+Video type: Top 5 / Single product
+Channel: Smart Picks
+Amazon tag: smartpicks36-20
+Special instructions (optional — e.g. which product should be #1, tone, anything to avoid):
+
+============================================================
+=== Product 1 ===
+ASIN:
+Amazon title (exact, copy-paste):
+Price (optional, with date):
+Rating / number of ratings (optional):
+
+About this item:
+- (paste bullets here)
+
+Product information (paste the full table — Features & Specs, Measurements, Additional details):
+Brand:
+Model:
+Dimensions:
+Weight:
+Material:
+Wattage / Voltage:
+Capacity:
+Warranty:
+(paste anything else from the table)
+
+Notes (optional):
+
+============================================================
+=== Product 2 ===
+ASIN:
+Amazon title (exact, copy-paste):
+Price (optional, with date):
+Rating / number of ratings (optional):
+
+About this item:
+- 
+
+Product information:
+Brand:
+Model:
+Dimensions:
+Weight:
+Material:
+Wattage / Voltage:
+Capacity:
+Warranty:
+
+Notes (optional):
+
+============================================================
+=== Product 3 ===
+ASIN:
+Amazon title (exact, copy-paste):
+Price (optional, with date):
+Rating / number of ratings (optional):
+
+About this item:
+- 
+
+Product information:
+Brand:
+Model:
+Dimensions:
+Weight:
+Material:
+Wattage / Voltage:
+Capacity:
+Warranty:
+
+Notes (optional):
+
+============================================================
+=== Product 4 ===
+ASIN:
+Amazon title (exact, copy-paste):
+Price (optional, with date):
+Rating / number of ratings (optional):
+
+About this item:
+- 
+
+Product information:
+Brand:
+Model:
+Dimensions:
+Weight:
+Material:
+Wattage / Voltage:
+Capacity:
+Warranty:
+
+Notes (optional):
+
+============================================================
+=== Product 5 ===
+ASIN:
+Amazon title (exact, copy-paste):
+Price (optional, with date):
+Rating / number of ratings (optional):
+
+About this item:
+- 
+
+Product information:
+Brand:
+Model:
+Dimensions:
+Weight:
+Material:
+Wattage / Voltage:
+Capacity:
+Warranty:
+
+Notes (optional):

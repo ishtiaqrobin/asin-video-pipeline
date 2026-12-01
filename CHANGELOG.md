@@ -3,6 +3,15 @@
 All notable changes to this project are recorded here. Versions follow
 [Semantic Versioning](https://semver.org); releases are tagged in git.
 
+## [0.1.1] — 2026-12-01
+
+- User-supplied input workflow: `docs/USER-INPUTS.md` (how to package
+  original Amazon photos + "About this item" / Product information as one
+  zip per video), fill-in template at `examples/input-template/info.txt`.
+  SKILL.md, README and WORKFLOW updated: supplied material is the primary
+  spec/visual source, AI regeneration only for unusable photos (modelled
+  on the user's reference), seller claims still sanity-checked.
+
 ## [0.1.0] — 2026-12-01
 
 Initial public release.

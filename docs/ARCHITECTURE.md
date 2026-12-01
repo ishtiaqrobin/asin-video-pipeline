@@ -53,6 +53,35 @@ Element IDs are sanitized to start with a letter, and theme colors are set
 via `theme-dark`/`theme-cream` classes on the elements themselves (they are
 siblings of the scene divs, so inherited scene colors would not apply).
 
+## Multi-image scenes
+
+Any scene may carry an `images` list instead of a single `image`/`bg_image`:
+
+```json
+"images": [
+  {"src": "assets/fellow.jpg"},
+  {"src": "assets/fellow-lifestyle.jpg", "anchors": [["covers"]],
+   "effect": "crossfade", "label": "Espresso to cold brew"},
+  {"src": "assets/fellow-detail.jpg", "anchors": [["magnetic"]],
+   "effect": "slide", "label": "Magnetic catch"}
+]
+```
+
+- Image 0 shows at scene start; each later image appears at its narration
+  anchor (even split across the scene when no anchor matches — watch for
+  FALLBACK lines in the anchor report).
+- Effects: `crossfade` (default for swaps), `kenburns` (fade + slow zoom
+  drift), `slide` (push in from the right), `zoom` (scale pop). Every
+  image also gets a subtle Ken Burns drift during its span so stills feel
+  alive; direction alternates per image.
+- `label` renders a small caption pill on the image card while that image
+  is on screen — good for "Dimension diagram" or a feature name.
+- Recap rows accept `"thumb": "assets/x.jpg"` for a thumbnail beside the
+  row text.
+- Guidance: 2–3 images per 25–30 s product scene, timed to narration
+  beats (hero at introduction, close-up at the feature mention, dimension
+  diagram while measurements are spoken). More than 3 feels frantic.
+
 ## Timing model
 
 - Scene start = cumulative sum of (segment duration + 0.4s pad).

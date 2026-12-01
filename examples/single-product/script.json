@@ -96,16 +96,33 @@
     }
    ],
    "chapter": "Key Specs",
-   "image": "assets/product.jpg",
    "layout": "specs",
    "pill": "Aurora Slim Air Fryer",
    "segment": "02_specs",
    "theme": "cream",
-   "title": "Key Specs"
+   "title": "Key Specs",
+   "images": [
+    {
+     "src": "assets/product.jpg"
+    },
+    {
+     "src": "assets/dimensions.jpg",
+     "anchors": [
+      [
+       "eight",
+       "inches"
+      ],
+      [
+       "inches"
+      ]
+     ],
+     "effect": "slide",
+     "label": "8-inch width"
+    }
+   ]
   },
   {
    "chapter": "Features",
-   "image": "assets/product.jpg",
    "items": [
     {
      "anchors": [
@@ -149,7 +166,29 @@
    "pill": "Aurora Slim Air Fryer",
    "segment": "03_features",
    "theme": "dark",
-   "title": "What It Does"
+   "title": "What It Does",
+   "images": [
+    {
+     "src": "assets/product.jpg"
+    },
+    {
+     "src": "assets/product-detail.jpg",
+     "anchors": [
+      [
+       "touchscreen"
+      ],
+      [
+       "touch",
+       "screen"
+      ],
+      [
+       "presets"
+      ]
+     ],
+     "effect": "zoom",
+     "label": "Touchscreen controls"
+    }
+   ]
   },
   {
    "body": {

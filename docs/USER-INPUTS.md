@@ -58,8 +58,11 @@ A ready-to-fill template lives in `examples/input-template/info.txt`.
    marketing; capacity and "best" claims can be inflated. When a number
    looks off, the agent cross-checks the manual or a reputable review and
    flags the conflict instead of repeating it.
-3. **Image selection.** The agent views every photo, picks the best hero and
-   supporting shots per product, and crops them to 16:9 scenes.
+3. **Image selection + sequencing.** The agent views every photo, picks the
+   best hero and supporting shots per product, and sequences 2–3 of them
+   per scene in sync with the narration (hero at the introduction,
+   close-up at the feature mention, dimension diagram while measurements
+   are spoken), with crossfade / Ken Burns / slide transitions.
 4. **Regeneration only when needed.** If a photo is unusable (too small,
    watermarked, heavy banner text, wrong colour), the agent regenerates it
    with AI **modelled on your reference photo** — same design, same colour,

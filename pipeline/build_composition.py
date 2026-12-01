@@ -10,7 +10,11 @@ Usage:
 Expects <work>/scene_starts.json and <work>/words.json (from synth.py and
 word_times.py), and copies <work>/voice.wav into the project assets.
 Product images are referenced from script.json as assets/<file> and must
-exist in <work>/assets/ (copied into the project).
+exist in <work>/assets/ (copied into the project). A scene may carry an
+"images" list instead of a single "image"/"bg_image": each entry
+{src, anchors, effect, label} appears at its narration anchor with a
+crossfade / kenburns / slide / zoom transition (see docs/ARCHITECTURE.md).
+Recap rows accept an optional "thumb" image.
 """
 import argparse, json, os, re, shutil
 
@@ -66,6 +70,45 @@ class Builder:
         if isinstance(spec, dict):
             return self.anchor(scene, spec.get("anchors"), fallback_offset, label)
         return round(self.scene_start[scene] + fallback_offset, 2)
+
+    # ---------- multi-image scenes ----------
+    @staticmethod
+    def scene_images(sc):
+        if sc.get("images"):
+            return [{"src": im["src"], "anchors": im.get("anchors"),
+                     "effect": im.get("effect"), "label": im.get("label")} for im in sc["images"]]
+        src = sc.get("image") or sc.get("bg_image")
+        return [{"src": src}] if src else []
+
+    def plan_images(self):
+        self.img_plan = {}
+        for sc in self.scenes:
+            seg = sc["segment"]
+            imgs = self.scene_images(sc)
+            if not imgs:
+                self.img_plan[seg] = []
+                continue
+            S, dur = self.scene_start[seg], self.scene_end[seg] - self.scene_start[seg]
+            plan = []
+            for i, im in enumerate(imgs):
+                if i == 0:
+                    t = round(S, 2)
+                else:
+                    label = f"{seg} img{i}" + (f" {im['label']}" if im.get("label") else "")
+                    t = self.anchor(seg, im.get("anchors"), dur * i / len(imgs), label)
+                plan.append((t, im.get("effect") or ("kenburns" if i == 0 else "crossfade"),
+                             im.get("label"), im["src"]))
+            self.img_plan[seg] = plan
+
+    @staticmethod
+    def stack_html(sid, plan):
+        out = []
+        for i, (_t, _eff, label, src) in enumerate(plan):
+            cls = "stack first" if i == 0 else "stack"
+            out.append(f'<img class="{cls}" id="{sid}-img{i}" src="{src}" alt="" />')
+            if label:
+                out.append(f'<div class="pcap" id="{sid}-cap{i}">{label}</div>')
+        return "".join(out)
 
     # ---------- scene builders ----------
     def build_intro(self, sc, seg, theme):
@@ -152,8 +195,9 @@ class Builder:
                  f'<h2 class="sec-title">{sc["title"]}</h2>', "left:64px; top:64px;")
         for i, row in enumerate(sc.get("rows", [])):
             t = self.anchored(seg, row, 3 + i * 4, f"{seg} row {row['name']}")
+            thumb = f'<img class="row-thumb" src="{row["thumb"]}" alt="" />' if row.get("thumb") else ""
             self.add(f"{seg}-row{i}", seg, t,
-                     f'<div class="row"><span class="row-rank">{row["rank"]}</span>'
+                     f'<div class="row">{thumb}<span class="row-rank">{row["rank"]}</span>'
                      f'<span class="row-name">{row["name"]}</span>'
                      f'<span class="row-note">— {row["note"]}</span></div>',
                      f"left:64px; top:{150 + i * 62}px; width:1150px;", "slide")
@@ -257,6 +301,10 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
 .theme-dark .outro-q { color: #d7dade; }
 .theme-cream .outro-q { color: #4b5563; }
 .brand { text-align: center; color: #e8622c; font-size: 24px; font-weight: 700; }
+.pcard .stack, .bg-img .stack, .ghost-bg .stack, .outro-bg .stack { position: absolute; inset: 0; opacity: 0; }
+.pcard .stack.first, .bg-img .stack.first, .ghost-bg .stack.first, .outro-bg .stack.first { opacity: 1; }
+.pcap { position: absolute; left: 14px; bottom: 14px; padding: 7px 14px; border-radius: 999px; background: rgba(20,22,26,0.78); color: #f5f1ea; font-size: 17px; font-weight: 700; opacity: 0; z-index: 3; }
+.row-thumb { width: 84px; height: 54px; object-fit: cover; border-radius: 8px; vertical-align: middle; margin-right: 16px; }
 """
 
     def scene_html(self):
@@ -270,17 +318,25 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
         for sc in self.scenes:
             seg, layout = sc["segment"], sc["layout"]
             dur = self.scene_end[seg] - self.scene_start[seg]
-            if layout == "intro" and sc.get("bg_image"):
-                out.append(f'<div id="{self.sid(seg)}-bg" class="clip bg-img" data-start="{self.scene_start[seg]:.2f}" data-duration="{dur:.2f}" data-track-index="1"><img src="{sc["bg_image"]}" alt="" /></div>')
+            if layout == "intro" and self.img_plan.get(seg):
+                plan = self.img_plan[seg]
+                inner = self.stack_html(self.sid(seg), plan) if len(plan) > 1 else f'<img src="{plan[0][3]}" alt="" />'
+                out.append(f'<div id="{self.sid(seg)}-bg" class="clip bg-img" data-start="{self.scene_start[seg]:.2f}" data-duration="{dur:.2f}" data-track-index="1">{inner}</div>')
                 out.append(f'<div id="{self.sid(seg)}-shade" class="clip intro-shade" data-start="{self.scene_start[seg]:.2f}" data-duration="{dur:.2f}" data-track-index="1"></div>')
-            if layout in ("product", "specs", "bullets", "text") and sc.get("image"):
-                out.append(f'<div id="{self.sid(seg)}-pcard" class="clip pcard" data-start="{self.scene_start[seg]:.2f}" data-duration="{dur:.2f}" data-track-index="1" data-layout-allow-overflow><img id="{self.sid(seg)}-pimg" src="{sc["image"]}" alt="" /></div>')
+            if layout in ("product", "specs", "bullets", "text") and self.img_plan.get(seg):
+                plan = self.img_plan[seg]
+                inner = self.stack_html(self.sid(seg), plan) if len(plan) > 1 else f'<img id="{self.sid(seg)}-pimg" src="{plan[0][3]}" alt="" />'
+                out.append(f'<div id="{self.sid(seg)}-pcard" class="clip pcard" data-start="{self.scene_start[seg]:.2f}" data-duration="{dur:.2f}" data-track-index="1" data-layout-allow-overflow>{inner}</div>')
                 if sc.get("pill"):
                     out.append(f'<div id="{self.sid(seg)}-ppill" class="clip ppill" data-start="{self.scene_start[seg] + 0.4:.2f}" data-duration="{dur - 0.4:.2f}" data-track-index="1">{sc["pill"]}</div>')
-            if layout == "recap" and sc.get("bg_image"):
-                out.append(f'<div id="{self.sid(seg)}-bg" class="clip ghost-bg" data-start="{self.scene_start[seg]:.2f}" data-duration="{dur:.2f}" data-track-index="1" data-layout-allow-overflow><img src="{sc["bg_image"]}" alt="" /></div>')
-            if layout == "outro" and sc.get("bg_image"):
-                out.append(f'<div id="{self.sid(seg)}-bg" class="clip outro-bg" data-start="{self.scene_start[seg]:.2f}" data-duration="{dur:.2f}" data-track-index="1" data-layout-allow-overflow><img src="{sc["bg_image"]}" alt="" /></div>')
+            if layout == "recap" and self.img_plan.get(seg):
+                plan = self.img_plan[seg]
+                inner = self.stack_html(self.sid(seg), plan) if len(plan) > 1 else f'<img src="{plan[0][3]}" alt="" />'
+                out.append(f'<div id="{self.sid(seg)}-bg" class="clip ghost-bg" data-start="{self.scene_start[seg]:.2f}" data-duration="{dur:.2f}" data-track-index="1" data-layout-allow-overflow>{inner}</div>')
+            if layout == "outro" and self.img_plan.get(seg):
+                plan = self.img_plan[seg]
+                inner = self.stack_html(self.sid(seg), plan) if len(plan) > 1 else f'<img src="{plan[0][3]}" alt="" />'
+                out.append(f'<div id="{self.sid(seg)}-bg" class="clip outro-bg" data-start="{self.scene_start[seg]:.2f}" data-duration="{dur:.2f}" data-track-index="1" data-layout-allow-overflow>{inner}</div>')
         themes = {s["segment"]: s.get("theme", "dark") for s in self.scenes}
         for e in self.els:
             dur = round(self.scene_end[e["scene"]] - e["start"], 2)
@@ -298,15 +354,43 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
             if i > 0:
                 lines.append(f'tl.fromTo("#scene-{seg}", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.35, ease: "power1.out" }}, {self.scene_start[seg]:.2f});')
             dur = self.scene_end[seg] - self.scene_start[seg]
-            if sc["layout"] == "intro" and sc.get("bg_image"):
-                lines.append(f'tl.fromTo("#{self.sid(seg)}-bg img", {{ scale: 1 }}, {{ scale: 1.08, duration: {dur:.2f}, ease: "none" }}, {self.scene_start[seg]:.2f});')
-            if sc["layout"] in ("product", "specs", "bullets", "text") and sc.get("image"):
-                lines.append(f'tl.fromTo("#{self.sid(seg)}-pcard", {{ opacity: 0, x: 44 }}, {{ opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }}, {self.scene_start[seg] + 0.2:.2f});')
-                lines.append(f'tl.fromTo("#{self.sid(seg)}-pimg", {{ scale: 1.12, x: -12 }}, {{ scale: 1.12, x: 12, duration: {dur:.2f}, ease: "none" }}, {self.scene_start[seg]:.2f});')
+            plan = self.img_plan.get(seg, [])
+            sid = self.sid(seg)
+            if sc["layout"] in ("product", "specs", "bullets", "text") and plan:
+                lines.append(f'tl.fromTo("#{sid}-pcard", {{ opacity: 0, x: 44 }}, {{ opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }}, {self.scene_start[seg] + 0.2:.2f});')
                 if sc.get("pill"):
-                    lines.append(f'tl.fromTo("#{self.sid(seg)}-ppill", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.5, ease: "power1.out" }}, {self.scene_start[seg] + 0.4:.2f});')
-            if sc["layout"] in ("recap", "outro") and sc.get("bg_image"):
-                lines.append(f'tl.fromTo("#{self.sid(seg)}-bg img", {{ scale: 1.02 }}, {{ scale: 1.12, duration: {dur:.2f}, ease: "none" }}, {self.scene_start[seg]:.2f});')
+                    lines.append(f'tl.fromTo("#{sid}-ppill", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.5, ease: "power1.out" }}, {self.scene_start[seg] + 0.4:.2f});')
+            if len(plan) == 1:
+                if sc["layout"] == "intro":
+                    lines.append(f'tl.fromTo("#{sid}-bg img", {{ scale: 1 }}, {{ scale: 1.08, duration: {dur:.2f}, ease: "none" }}, {self.scene_start[seg]:.2f});')
+                elif sc["layout"] in ("product", "specs", "bullets", "text"):
+                    lines.append(f'tl.fromTo("#{sid}-pimg", {{ scale: 1.12, x: -12 }}, {{ scale: 1.12, x: 12, duration: {dur:.2f}, ease: "none" }}, {self.scene_start[seg]:.2f});')
+                elif sc["layout"] in ("recap", "outro"):
+                    lines.append(f'tl.fromTo("#{sid}-bg img", {{ scale: 1.02 }}, {{ scale: 1.12, duration: {dur:.2f}, ease: "none" }}, {self.scene_start[seg]:.2f});')
+            elif len(plan) > 1:
+                for i, (t, eff, label, _src) in enumerate(plan):
+                    end = plan[i + 1][0] if i + 1 < len(plan) else self.scene_end[seg]
+                    span = max(end - t, 0.5)
+                    img = f"#{sid}-img{i}"
+                    # slow Ken Burns drift during this image's span (alternating direction)
+                    a, b = (1.03, 1.10) if i % 2 == 0 else (1.10, 1.03)
+                    if eff != "zoom":
+                        lines.append(f'tl.fromTo("{img}", {{ scale: {a} }}, {{ scale: {b}, duration: {span:.2f}, ease: "none" }}, {t:.2f});')
+                    if i > 0:
+                        prev = f"#{sid}-img{i - 1}"
+                        if eff == "slide":
+                            lines.append(f'tl.fromTo("{img}", {{ opacity: 0, x: 48 }}, {{ opacity: 1, x: 0, duration: 0.55, ease: "power3.out" }}, {t:.2f});')
+                            lines.append(f'tl.to("{prev}", {{ opacity: 0, x: -24, duration: 0.5, ease: "power1.out" }}, {t:.2f});')
+                        elif eff == "zoom":
+                            lines.append(f'tl.fromTo("{img}", {{ opacity: 0, scale: 0.94 }}, {{ opacity: 1, scale: 1.04, duration: 0.55, ease: "power2.out" }}, {t:.2f});')
+                            lines.append(f'tl.to("{prev}", {{ opacity: 0, duration: 0.5, ease: "power1.out" }}, {t + 0.1:.2f});')
+                        else:  # crossfade / kenburns
+                            lines.append(f'tl.to("{img}", {{ opacity: 1, duration: 0.65, ease: "power1.inOut" }}, {t:.2f});')
+                            lines.append(f'tl.to("{prev}", {{ opacity: 0, duration: 0.65, ease: "power1.inOut" }}, {t + 0.15:.2f});')
+                    if label:
+                        lines.append(f'tl.to("#{sid}-cap{i}", {{ opacity: 1, duration: 0.4, ease: "power1.out" }}, {t + 0.25:.2f});')
+                        if i + 1 < len(plan):
+                            lines.append(f'tl.to("#{sid}-cap{i}", {{ opacity: 0, duration: 0.3, ease: "power1.out" }}, {end - 0.3:.2f});')
         anims = {
             "rise": ('{ opacity: 0, y: 26 }', '{ opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }'),
             "pop": ('{ opacity: 0, scale: 0.8 }', '{ opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.7)" }'),
@@ -326,6 +410,7 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
         return "\n      ".join(lines)
 
     def build(self):
+        self.plan_images()
         builders = {"intro": self.build_intro, "product": self.build_product,
                     "specs": self.build_specs, "bullets": self.build_bullets,
                     "text": self.build_text, "recap": self.build_recap, "outro": self.build_outro}

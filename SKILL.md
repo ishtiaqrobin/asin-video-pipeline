@@ -40,10 +40,14 @@ Idempotent. If setup reports a home-permissions error, run
      `kitchenaid`→`kitchen aid`).
    - Spell model numbers for TTS (`K C G 8433`, `E S P`) and write numbers
      so they read naturally (`41-plus`, `40-millimeter`).
-3. **Product images.** One per product in `<work>/assets/`. Prefer
-   AI-generated representative visuals modelled on the exact model (never
-   present them as official photos). Use `pipeline/make_placeholders.py`
-   only for demos.
+3. **Product images.** In `<work>/assets/`. Prefer AI-generated
+   representative visuals modelled on the exact model (never present
+   them as official photos); use the user's supplied photos when given
+   (step 0). Sequence 2–3 images per product scene with the `images`
+   list: hero first, then close-ups / dimension diagram / lifestyle
+   shots anchored to the narration lines that mention them, with a
+   short `label` caption where helpful. Check the anchor report for
+   image FALLBACKs. Use `pipeline/make_placeholders.py` only for demos.
 4. **Build:** `./pipeline/make_video.sh <script.json> <work-dir>`
    (voice ≈1× realtime; render ≈2s per video-second at 720p30, 1 worker).
 5. **Verify before delivering:** `hyperframes check` = 0 errors; view

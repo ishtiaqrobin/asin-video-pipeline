@@ -3,6 +3,21 @@
 All notable changes to this project are recorded here. Versions follow
 [Semantic Versioning](https://semver.org); releases are tagged in git.
 
+## [0.2.0] — 2026-12-01
+
+- Multi-image scenes: a scene's `images` list rotates product photos in
+  sync with the narration (same anchor system as spec cards). Effects:
+  crossfade, kenburns (slow zoom drift), slide, zoom; optional caption
+  label per image. Works for product/specs/bullets/text cards and for
+  intro/recap/outro backgrounds. Single `image`/`bg_image` scenes keep
+  their previous behaviour.
+- Recap rows accept an optional `thumb` image shown beside the row.
+- Examples updated: burr roundup (Fellow 3-image sequence, KitchenAid
+  detail shot, recap thumbnails) and single-product (dimension diagram +
+  control close-up anchored to the narration).
+- `make_placeholders.py` now generates placeholders for every image in
+  `images` lists and recap thumbs, labelled per image.
+
 ## [0.1.1] — 2026-12-01
 
 - User-supplied input workflow: `docs/USER-INPUTS.md` (how to package

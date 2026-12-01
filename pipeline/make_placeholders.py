@@ -39,24 +39,36 @@ def main():
     palettes = [((58, 64, 72), (24, 27, 31)), ((232, 98, 44), (120, 45, 15)),
                 ((46, 80, 90), (18, 34, 40)), ((90, 70, 50), (35, 26, 18)),
                 ((70, 60, 90), (28, 24, 40))]
-    made = []
-    for i, sc in enumerate(script["scenes"]):
+    refs = []  # (ref, label)
+    for sc in script["scenes"]:
+        base_label = sc.get("pill") or sc.get("name") or sc.get("title", "Product").replace("\n", " ")
         for key in ("image", "bg_image"):
-            ref = sc.get(key)
-            if not ref:
-                continue
-            name = os.path.basename(ref)
-            path = os.path.join(out_dir, name)
-            if os.path.exists(path):
-                continue
-            label = sc.get("pill") or sc.get("name") or sc.get("title", "Product").replace("\n", " ")
-            img = gradient(800, 1000, *palettes[i % len(palettes)])
-            d = ImageDraw.Draw(img)
-            d.rounded_rectangle([150, 300, 650, 720], radius=28, outline=(245, 241, 234), width=4)
-            d.text((400, 480), "PRODUCT", fill=(245, 241, 234), font=font, anchor="mm")
-            d.text((400, 540), label[:34], fill=(230, 230, 230), font=small, anchor="mm")
-            img.save(path, quality=90)
-            made.append(name)
+            if sc.get(key):
+                refs.append((sc[key], base_label))
+        for im in sc.get("images", []):
+            refs.append((im["src"], im.get("label") or base_label))
+        for row in sc.get("rows", []):
+            if row.get("thumb"):
+                refs.append((row["thumb"], row.get("name", base_label)))
+
+    made = []
+    seen = set()
+    for i, (ref, label) in enumerate(refs):
+        name = os.path.basename(ref)
+        if name in seen:
+            continue
+        seen.add(name)
+        path = os.path.join(out_dir, name)
+        if os.path.exists(path):
+            continue
+        img = gradient(800, 1000, *palettes[i % len(palettes)])
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([150, 300, 650, 720], radius=28, outline=(245, 241, 234), width=4)
+        d.text((400, 470), "PRODUCT", fill=(245, 241, 234), font=font, anchor="mm")
+        d.text((400, 530), label[:34], fill=(230, 230, 230), font=small, anchor="mm")
+        d.text((400, 575), name, fill=(200, 200, 200), font=small, anchor="mm")
+        img.save(path, quality=90)
+        made.append(name)
     print("placeholders:", ", ".join(made) if made else "(all present)")
 
 

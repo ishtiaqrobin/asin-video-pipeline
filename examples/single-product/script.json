@@ -1,0 +1,309 @@
+{
+ "scenes": [
+  {
+   "bg_image": "assets/hero.jpg",
+   "chapter": "Intro",
+   "chips": [
+    {
+     "anchors": [
+      [
+       "four"
+      ]
+     ],
+     "text": "4-quart basket"
+    },
+    {
+     "anchors": [
+      [
+       "specs"
+      ]
+     ],
+     "text": "Specs, pros & cons"
+    }
+   ],
+   "eyebrow": "HONEST REVIEW",
+   "layout": "intro",
+   "segment": "01_intro",
+   "subtitle": {
+    "anchors": [
+     [
+      "small"
+     ],
+     [
+      "counters"
+     ]
+    ],
+    "text": "A 4-quart air fryer built for small counters \u2014 here is what it does, and where it falls short."
+   },
+   "theme": "dark",
+   "title": "Aurora Slim\nAir Fryer"
+  },
+  {
+   "cards": [
+    {
+     "anchors": [
+      [
+       "four"
+      ]
+     ],
+     "label": "basket capacity",
+     "value": "4 qt"
+    },
+    {
+     "anchors": [
+      [
+       "eight"
+      ]
+     ],
+     "label": "body width",
+     "value": "8 in"
+    },
+    {
+     "anchors": [
+      [
+       "thirteen"
+      ]
+     ],
+     "label": "heater power",
+     "value": "1300 W"
+    },
+    {
+     "anchors": [
+      [
+       "ninety"
+      ]
+     ],
+     "label": "temperature range",
+     "value": "90\u2013400\u00b0F"
+    },
+    {
+     "anchors": [
+      [
+       "sixty"
+      ]
+     ],
+     "label": "timer",
+     "value": "60 min"
+    },
+    {
+     "anchors": [
+      [
+       "seven"
+      ]
+     ],
+     "label": "unit weight",
+     "value": "7 lb"
+    }
+   ],
+   "chapter": "Key Specs",
+   "image": "assets/product.jpg",
+   "layout": "specs",
+   "pill": "Aurora Slim Air Fryer",
+   "segment": "02_specs",
+   "theme": "cream",
+   "title": "Key Specs"
+  },
+  {
+   "chapter": "Features",
+   "image": "assets/product.jpg",
+   "items": [
+    {
+     "anchors": [
+      [
+       "six"
+      ]
+     ],
+     "text": "Six presets: air fry, bake, roast, broil, reheat, dehydrate"
+    },
+    {
+     "anchors": [
+      [
+       "dishwasher"
+      ]
+     ],
+     "text": "Dishwasher-safe basket and tray"
+    },
+    {
+     "anchors": [
+      [
+       "cord"
+      ]
+     ],
+     "text": "Cord wrap keeps the counter tidy"
+    },
+    {
+     "anchors": [
+      [
+       "touchscreen"
+      ],
+      [
+       "touch",
+       "screen"
+      ]
+     ],
+     "text": "Bright, easy-to-read touchscreen"
+    }
+   ],
+   "layout": "bullets",
+   "marker": "\u2713",
+   "pill": "Aurora Slim Air Fryer",
+   "segment": "03_features",
+   "theme": "dark",
+   "title": "What It Does"
+  },
+  {
+   "body": {
+    "anchors": [
+     [
+      "volume"
+     ]
+    ],
+    "text": "Four quarts is the basket volume \u2014 not the amount of food that cooks evenly in one layer. For fries and wings, plan on smaller batches, and leave a few inches of clearance for airflow."
+   },
+   "chapter": "Reality Check",
+   "chips": [
+    {
+     "anchors": [
+      [
+       "smaller"
+      ]
+     ],
+     "text": "Smaller batches cook better"
+    }
+   ],
+   "eyebrow": "REALITY CHECK",
+   "image": "assets/product.jpg",
+   "layout": "text",
+   "pill": "Aurora Slim Air Fryer",
+   "segment": "04_reality",
+   "theme": "cream",
+   "title": "The Catch: Batch Size"
+  },
+  {
+   "chapter": "Pros & Cons",
+   "image": "assets/product.jpg",
+   "items": [
+    {
+     "anchors": [
+      [
+       "footprint"
+      ]
+     ],
+     "text": "Genuinely small footprint"
+    },
+    {
+     "anchors": [
+      [
+       "simple"
+      ]
+     ],
+     "text": "Simple controls, easy cleanup"
+    },
+    {
+     "anchors": [
+      [
+       "families"
+      ]
+     ],
+     "text": "Small batches for families"
+    },
+    {
+     "anchors": [
+      [
+       "fan"
+      ]
+     ],
+     "text": "Fan is noticeable in a quiet kitchen"
+    }
+   ],
+   "layout": "bullets",
+   "marker": "+",
+   "pill": "Aurora Slim Air Fryer",
+   "segment": "05_proscons",
+   "theme": "dark",
+   "title": "Pros & Cons"
+  },
+  {
+   "body": {
+    "anchors": [
+     [
+      "singles"
+     ]
+    ],
+    "text": "Singles, couples, and small kitchens: yes. A family of five cooking dinner in one batch: look at a larger model. If the size fits your life, this is an easy recommendation."
+   },
+   "chapter": "Verdict",
+   "eyebrow": "VERDICT",
+   "image": "assets/product.jpg",
+   "layout": "text",
+   "pill": "Aurora Slim Air Fryer",
+   "segment": "06_verdict",
+   "theme": "cream",
+   "title": "Who Should Buy It?"
+  },
+  {
+   "bg_image": "assets/product.jpg",
+   "brand": "Y O U R  C H A N N E L",
+   "chapter": "Final Thoughts",
+   "layout": "outro",
+   "links": {
+    "anchors": [
+     [
+      "link"
+     ]
+    ],
+    "text": "The link is in the description below."
+   },
+   "question": {
+    "anchors": [
+     [
+      "what"
+     ]
+    ],
+    "text": "What would you cook first?"
+   },
+   "segment": "07_outro",
+   "subscribe": {
+    "anchors": [
+     [
+      "subscribe"
+     ]
+    ]
+   },
+   "thanks": "Thanks for Watching!",
+   "theme": "dark"
+  }
+ ],
+ "segments": [
+  {
+   "id": "01_intro",
+   "text": "This is the Aurora Slim air fryer, a four-quart model built for small counters. In this video: what it is, the key specs, where it fits, and where it falls short. No hype, just the details that matter before you buy. This script is an example template, so replace every spec with verified numbers for your real product."
+  },
+  {
+   "id": "02_specs",
+   "text": "The headline numbers first. The basket holds four quarts, the body is eight inches wide, and the heater runs at thirteen hundred watts. The temperature range goes from ninety to four hundred degrees Fahrenheit, with a sixty-minute timer. The whole unit weighs about seven pounds, so it is easy to move and store."
+  },
+  {
+   "id": "03_features",
+   "text": "There are six presets: air fry, bake, roast, broil, reheat, and dehydrate. The basket and tray are dishwasher safe, which makes cleanup simple. A cord wrap on the back keeps the counter tidy, and the touchscreen is bright and easy to read."
+  },
+  {
+   "id": "04_reality",
+   "text": "Now the reality check. Four quarts is the basket volume, not the amount of food that cooks evenly in one layer. For fries and wings, plan on smaller batches. And like most slim models, you should leave a few inches of clearance around it for airflow."
+  },
+  {
+   "id": "05_proscons",
+   "text": "The pros: a genuinely small footprint, simple controls, and easy cleanup. The cons: small batches for families, and the fan is noticeable in a quiet kitchen. Neither is a dealbreaker, but both are worth knowing."
+  },
+  {
+   "id": "06_verdict",
+   "text": "So who is it for? Singles, couples, and small kitchens: yes. A family of five cooking dinner in one batch: look at a larger model. If the size fits your life, this is an easy recommendation."
+  },
+  {
+   "id": "07_outro",
+   "text": "The link is in the description below. If this helped you, please like and subscribe, and tell me in the comments: what would you cook first? Thanks for watching, and I will see you in the next video."
+  }
+ ],
+ "title": "Example: Aurora Slim Air Fryer \u2014 Honest Review",
+ "voice": "af_heart"
+}

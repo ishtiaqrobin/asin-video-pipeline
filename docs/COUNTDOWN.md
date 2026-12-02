@@ -75,15 +75,15 @@ are embedded in the output MP4.
 | Element | Position | Size | Animation |
 |---|---|---|---|
 | `#N` badge | x=48, y=48 | 104x52 | slides in from left at segment start, out at end |
-| Channel badge (SMART PICKS) | right margin 48, y=48 | 196x40 | slides in from right; shown **first**, 20–26s of each 100s cycle |
-| SUBSCRIBE badge | right margin 48, y=48 | 176x42 | slides in from right; shown **second**, starting 0.5s after the channel badge ends (26.5–32.5s of each 100s cycle) |
-| Product-name bar | x=48, top y=602 (bottom edge H−70) | text width + 44, h=48 | slides in from left with the badge |
+| Channel badge (SMART PICKS) | right margin 48, y=48 | text width + 24 (12px/side), h=40 | slides in from right; shown **first**, 20–26s of each 100s cycle |
+| SUBSCRIBE badge | right margin 48, y=48 | text width + 24 (12px/side), h=42 | slides in from right; shown **second**, starting 0.5s after the channel badge ends (26.5–32.5s of each 100s cycle) |
+| Product-name bar | x=48, bottom edge H−70 (grows upward) | text width + 44, h=58 (1 line) / 98 (2 lines) | slides in from left with the badge; long names wrap to 2 lines and the bar height grows automatically |
 | Check strip | x=48, y=654 (4px under the bar) | text width + 28, h=28 | slides **up** from the bottom in the segment's final 6s, back down at the end |
 | Outro overlay | full frame | 1280x720 | teal translucent + thanks text over last footage |
 
-All badges have square corners. Name bar and check strip use Noto Sans
-SemiBold (name text 30px, auto-shrunk to fit); badges use Noto Sans
-Bold. Fonts are fetched into `pipeline/fonts/` by setup; DejaVu Sans
+All badges have square corners and ink-centred text. The name bar
+uses Noto Sans SemiBold 30px (wraps to two lines when needed); the
+check strip uses Noto Sans Medium 17px; badges use Noto Sans Bold. Fonts are fetched into `pipeline/fonts/` by setup; DejaVu Sans
 is the fallback.
 
 ## Narration formula

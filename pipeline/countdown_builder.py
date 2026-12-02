@@ -103,6 +103,27 @@ def fit_font(draw, text, weight, start_size, max_w):
     return font(weight, 12), 12
 
 
+def draw_centered(draw, box_w, y, text, f, fill):
+    # Draw text horizontally centred on its ink box inside box_w.
+    bb = draw.textbbox((0, 0), text, font=f)
+    x = (box_w - (bb[2] - bb[0])) / 2 - bb[0]
+    draw.text((x, y), text, font=f, fill=fill)
+    return bb[2] - bb[0]
+
+
+def wrap_name(draw, text, weight, size, max_w):
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        trial = f"{cur} {w}".strip()
+        if draw.textlength(trial, font=font(weight, size)) <= max_w or not cur:
+            cur = trial
+        else:
+            lines.append(cur); cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
 # ---------------------------------------------------------------- overlays
 def make_overlays(script, work):
     od = os.path.join(work, "overlays")
@@ -147,35 +168,30 @@ def make_overlays(script, work):
     out.save(os.path.join(od, "outro.png"))
     ov["outro"] = os.path.join(od, "outro.png")
 
-    # channel watermark (square corners)
-    wm = Image.new("RGBA", (196, 40), (0, 0, 0, 0))
-    d = ImageDraw.Draw(wm)
-    d.rectangle([0, 0, 195, 39], fill=BLUE + (235,))
+    # channel watermark + subscribe (square corners, 12px side padding)
+    probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
     f = font("bold", 20)
-    d.text(((196 - d.textlength("SMART PICKS", font=f)) / 2, 8),
-           "SMART PICKS", font=f, fill=(255, 255, 255, 255))
-    wm.save(os.path.join(od, "watermark.png"))
-    ov["watermark"] = os.path.join(od, "watermark.png")
-
-    # subscribe badge (square corners)
-    sb = Image.new("RGBA", (176, 42), (0, 0, 0, 0))
-    d = ImageDraw.Draw(sb)
-    d.rectangle([0, 0, 175, 41], fill=RED + (255,))
-    f = font("bold", 20)
-    d.text(((176 - d.textlength("SUBSCRIBE", font=f)) / 2, 9),
-           "SUBSCRIBE", font=f, fill=(255, 255, 255, 255))
-    sb.save(os.path.join(od, "subscribe.png"))
-    ov["subscribe"] = os.path.join(od, "subscribe.png")
+    for key, label, color, hh in [("watermark", "SMART PICKS", BLUE, 40),
+                                  ("subscribe", "SUBSCRIBE", RED, 42)]:
+        bb = probe.textbbox((0, 0), label, font=f)
+        bw = int(bb[2] - bb[0]) + 24
+        img = Image.new("RGBA", (bw, hh), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rectangle([0, 0, bw - 1, hh - 1], fill=color + (255,))
+        draw_centered(d, bw, (hh - 20) // 2 - 1, label, f,
+                      (255, 255, 255, 255))
+        img.save(os.path.join(od, f"{key}.png"))
+        ov[key] = (os.path.join(od, f"{key}.png"), bw)
 
     # check strip (square corners, SemiBold)
     txt = "Check the Links in Description for Best Prices"
-    f = font("semibold", 17)
-    tw = int(ImageDraw.Draw(Image.new("RGBA", (8, 8))).textlength(txt, font=f))
-    sw = tw + 28
+    f = font("medium", 17)
+    bb = ImageDraw.Draw(Image.new("RGBA", (8, 8))).textbbox((0, 0), txt, font=f)
+    sw = int(bb[2] - bb[0]) + 28
     strip = Image.new("RGBA", (sw, CHECK_H), (0, 0, 0, 0))
     d = ImageDraw.Draw(strip)
     d.rectangle([0, 0, sw - 1, CHECK_H - 1], fill=ORANGE + (255,))
-    d.text((14, 4), txt, font=f, fill=(255, 255, 255, 255))
+    draw_centered(d, sw, 4, txt, f, (255, 255, 255, 255))
     strip.save(os.path.join(od, "check-strip.png"))
     ov["check"] = (os.path.join(od, "check-strip.png"), sw)
 
@@ -188,24 +204,34 @@ def make_overlays(script, work):
         d = ImageDraw.Draw(badge)
         d.rectangle([0, 0, BADGE_W - 1, BADGE_H - 1], fill=BLUE + (255,))
         f = font("bold", 30)
-        t = f"#{seg['rank']}"
-        d.text(((BADGE_W - d.textlength(t, font=f)) / 2, 9), t, font=f,
-               fill=(255, 255, 255, 255))
+        draw_centered(d, BADGE_W, 9, f"#{seg['rank']}", f,
+                      (255, 255, 255, 255))
         badge.save(os.path.join(od, f"badge-{sid}.png"))
 
         probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
-        f, fsize = fit_font(probe, seg["name"], "semibold", 30, 1090)
-        tw = int(probe.textlength(seg["name"], font=f))
+        fsize = 30
+        lines = wrap_name(probe, seg["name"], "semibold", fsize, 1090)
+        while len(lines) > 2 and fsize > 18:
+            fsize -= 2
+            lines = wrap_name(probe, seg["name"], "semibold", fsize, 1090)
+        f = font("semibold", fsize)
+        line_h = fsize + 10
+        bar_h = len(lines) * line_h + 18
+        tw = max(int(probe.textbbox((0, 0), ln, font=f)[2]
+                     - probe.textbbox((0, 0), ln, font=f)[0]) for ln in lines)
         bw = tw + 44
-        bar = Image.new("RGBA", (bw, BAR_H), (0, 0, 0, 0))
+        bar = Image.new("RGBA", (bw, bar_h), (0, 0, 0, 0))
         d = ImageDraw.Draw(bar)
-        d.rectangle([0, 0, bw - 1, BAR_H - 1], fill=(18, 20, 24, 175))
-        d.rectangle([0, 0, 7, BAR_H - 1], fill=BLUE + (255,))
-        d.text((22, (BAR_H - fsize) // 2 - 2), seg["name"], font=f,
-               fill=(255, 255, 255, 255))
+        d.rectangle([0, 0, bw - 1, bar_h - 1], fill=(18, 20, 24, 175))
+        d.rectangle([0, 0, 7, bar_h - 1], fill=BLUE + (255,))
+        y = (bar_h - len(lines) * line_h) // 2 + 2
+        for ln in lines:
+            draw_centered(d, bw, y, ln, f, (255, 255, 255, 255))
+            y += line_h
         bar.save(os.path.join(od, f"bar-{sid}.png"))
         ov[sid] = {"badge": os.path.join(od, f"badge-{sid}.png"),
-                   "bar": os.path.join(od, f"bar-{sid}.png"), "bar_w": bw}
+                   "bar": os.path.join(od, f"bar-{sid}.png"),
+                   "bar_w": bw, "bar_h": bar_h}
     return ov
 
 
@@ -367,7 +393,8 @@ def build(script_path, work, out_path, seed):
         if sid == "channel_intro" and ci_path and has_audio(ci_path):
             p = os.path.join(work, "pad-channel_intro.wav")
             run(["ffmpeg", "-y", "-v", "error", "-i", ci_path, "-vn", "-af",
-                 f"apad=whole_dur={d:.2f},aresample=48000", p])
+                 f"atrim=0:{d:.2f},apad=whole_dur={d:.2f},aresample=48000",
+                 "-ac", "1", p])
         elif sid == "channel_intro":
             p = os.path.join(work, f"sil-{d:.2f}.wav")
             if not os.path.exists(p):
@@ -377,7 +404,7 @@ def build(script_path, work, out_path, seed):
             p = os.path.join(work, f"pad-{sid}.wav")
             run(["ffmpeg", "-y", "-v", "error", "-i",
                  os.path.join(work, sid + ".wav"), "-af",
-                 f"apad=whole_dur={d:.2f},aresample=48000", p])
+                 f"apad=whole_dur={d:.2f},aresample=48000", "-ac", "1", p])
         parts.append(p)
     concat_list = os.path.join(work, "audio-concat.txt")
     with open(concat_list, "w") as f:
@@ -386,7 +413,11 @@ def build(script_path, work, out_path, seed):
     voice_wav = os.path.join(work, "voice.wav")
     run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i",
          concat_list, "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000",
-         voice_wav])
+         "-ac", "1", voice_wav])
+    vdur = probe_dur(voice_wav)
+    if abs(vdur - total) > 0.15:
+        raise SystemExit(f"audio/video length mismatch: voice {vdur:.2f}s "
+                         f"vs timeline {total:.2f}s")
 
     # ---- overlays + media items
     ov = make_overlays(script, work)
@@ -442,8 +473,8 @@ def build(script_path, work, out_path, seed):
             prod_ov[seg["id"]] = (add_ov(ov[seg["id"]]["badge"]),
                                   add_ov(ov[seg["id"]]["bar"]))
     check_i = add_ov(ov["check"][0])
-    wm_i = add_ov(ov["watermark"])
-    sb_i = add_ov(ov["subscribe"])
+    wm_i = add_ov(ov["watermark"][0])
+    sb_i = add_ov(ov["subscribe"][0])
     outro_i = add_ov(ov["outro"])
     for p in ov_inputs:
         inputs += ["-loop", "1", "-i", p]
@@ -462,8 +493,9 @@ def build(script_path, work, out_path, seed):
                        f":y={MARGIN}:enable='between(t,{a:.2f},{b:.2f})'[o{n_ov}]")
         cur = f"o{n_ov}"; n_ov += 1
         bw = ov[sid]["bar_w"]
+        bar_y = H - 70 - ov[sid]["bar_h"]
         filters.append(f"[{cur}][{bari}:v]overlay=x='{slide_left(a, b, bw, MARGIN)}'"
-                       f":y={BAR_Y}:enable='between(t,{a:.2f},{b:.2f})'[o{n_ov}]")
+                       f":y={bar_y}:enable='between(t,{a:.2f},{b:.2f})'[o{n_ov}]")
         cur = f"o{n_ov}"; n_ov += 1
         s2 = b - 6.0
         y = (f"if(lt(t,{s2 + 0.9:.2f}),{H}-({H}-{CHECK_Y})*max(0,(t-{s2:.2f}))/0.9,"
@@ -474,10 +506,10 @@ def build(script_path, work, out_path, seed):
 
     # channel name first (20-26s of each 100s cycle); subscribe starts
     # 0.5s after the channel badge finishes (26.5-32.5s)
-    filters.append(f"[{cur}][{wm_i}:v]overlay=x='{slide_right(20, 196)}':y={MARGIN}"
+    filters.append(f"[{cur}][{wm_i}:v]overlay=x='{slide_right(20, ov['watermark'][1])}':y={MARGIN}"
                    f":enable='between(mod(t,100),20,26)'[o{n_ov}]")
     cur = f"o{n_ov}"; n_ov += 1
-    filters.append(f"[{cur}][{sb_i}:v]overlay=x='{slide_right(26.5, 176)}':y={MARGIN}"
+    filters.append(f"[{cur}][{sb_i}:v]overlay=x='{slide_right(26.5, ov['subscribe'][1])}':y={MARGIN}"
                    f":enable='between(mod(t,100),26.5,32.5)'[o{n_ov}]")
     cur = f"o{n_ov}"; n_ov += 1
 

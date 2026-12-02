@@ -3,6 +3,18 @@
 All notable changes to this project are recorded here. Versions follow
 [Semantic Versioning](https://semver.org); releases are tagged in git.
 
+## [0.3.3] — 2026-12-02
+
+- Countdown builder: fixed channel-intro audio drift — all narration
+  parts are now 48kHz mono trimmed/padded to their exact segment
+  length, and the build fails loudly if the voice track length differs
+  from the video timeline (a stereo intro part previously doubled its
+  duration in the concat and shifted all later narration).
+- Countdown builder: badge/bar/strip text is ink-centred; the name
+  bar is taller (58px) and grows automatically for two-line names
+  (98px); check strip font SemiBold -> Medium; channel/subscribe
+  badges use 12px side padding (were ~33px).
+
 ## [0.3.2] — 2026-12-02
 
 - Countdown builder: the channel-intro clip now keeps its own audio

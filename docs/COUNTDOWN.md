@@ -66,7 +66,9 @@ are embedded in the output MP4.
   smooth, centred zoom-in (6% over the slot; 4x canvas + zoompan so
   there is no jitter or drift). Landscape clips play fullscreen.
 - `channel_intro` is optional; when present it plays between the
-  title card and product #5, keeping its own audio track when it has one.
+  title card and product #5, keeping its own audio track when it has
+  one. The first product starts with a hard cut right after the intro
+  ends — no transition effect at that junction.
 
 ## Screen layout (1280x720)
 
@@ -81,7 +83,8 @@ are embedded in the output MP4.
 | Check strip | x=48, y=654 (4px under the bar) | text width + 28, h=28 | slides **up** from the bottom in the segment's final 6s, back down at the end |
 | Outro overlay | full frame | 1280x720 | teal translucent + thanks text over last footage |
 
-All badges have square corners and ink-centred text. The name bar
+All badges have square corners and ink-centred text (both
+axes, measured on the rendered glyphs). The name bar
 uses Noto Sans SemiBold 30px (wraps to two lines when needed); the
 check strip uses Noto Sans Medium 17px; badges use Noto Sans Bold. Fonts are fetched into `pipeline/fonts/` by setup; DejaVu Sans
 is the fallback.

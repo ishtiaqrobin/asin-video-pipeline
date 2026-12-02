@@ -3,6 +3,14 @@
 All notable changes to this project are recorded here. Versions follow
 [Semantic Versioning](https://semver.org); releases are tagged in git.
 
+## [0.3.4] — 2026-12-02
+
+- Countdown builder: badge, bar and strip text is now ink-centred
+  vertically as well as horizontally.
+- Countdown builder: the first product now starts with a hard cut
+  immediately after the channel intro (previously an xfade tail made
+  the intro clip loop its first frames for a fraction of a second).
+
 ## [0.3.3] — 2026-12-02
 
 - Countdown builder: fixed channel-intro audio drift — all narration

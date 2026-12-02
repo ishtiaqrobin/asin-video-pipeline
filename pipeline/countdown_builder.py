@@ -103,10 +103,13 @@ def fit_font(draw, text, weight, start_size, max_w):
     return font(weight, 12), 12
 
 
-def draw_centered(draw, box_w, y, text, f, fill):
-    # Draw text horizontally centred on its ink box inside box_w.
+def draw_centered(draw, box_w, y, text, f, fill, box_h=None):
+    # Draw text centred on its ink box inside box_w (and box_h when given,
+    # with y as the box top). Without box_h, y is the text top as before.
     bb = draw.textbbox((0, 0), text, font=f)
     x = (box_w - (bb[2] - bb[0])) / 2 - bb[0]
+    if box_h is not None:
+        y = y + (box_h - (bb[3] - bb[1])) / 2 - bb[1]
     draw.text((x, y), text, font=f, fill=fill)
     return bb[2] - bb[0]
 
@@ -178,8 +181,7 @@ def make_overlays(script, work):
         img = Image.new("RGBA", (bw, hh), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
         d.rectangle([0, 0, bw - 1, hh - 1], fill=color + (255,))
-        draw_centered(d, bw, (hh - 20) // 2 - 1, label, f,
-                      (255, 255, 255, 255))
+        draw_centered(d, bw, 0, label, f, (255, 255, 255, 255), box_h=hh)
         img.save(os.path.join(od, f"{key}.png"))
         ov[key] = (os.path.join(od, f"{key}.png"), bw)
 
@@ -191,7 +193,7 @@ def make_overlays(script, work):
     strip = Image.new("RGBA", (sw, CHECK_H), (0, 0, 0, 0))
     d = ImageDraw.Draw(strip)
     d.rectangle([0, 0, sw - 1, CHECK_H - 1], fill=ORANGE + (255,))
-    draw_centered(d, sw, 4, txt, f, (255, 255, 255, 255))
+    draw_centered(d, sw, 0, txt, f, (255, 255, 255, 255), box_h=CHECK_H)
     strip.save(os.path.join(od, "check-strip.png"))
     ov["check"] = (os.path.join(od, "check-strip.png"), sw)
 
@@ -204,8 +206,8 @@ def make_overlays(script, work):
         d = ImageDraw.Draw(badge)
         d.rectangle([0, 0, BADGE_W - 1, BADGE_H - 1], fill=BLUE + (255,))
         f = font("bold", 30)
-        draw_centered(d, BADGE_W, 9, f"#{seg['rank']}", f,
-                      (255, 255, 255, 255))
+        draw_centered(d, BADGE_W, 0, f"#{seg['rank']}", f,
+                      (255, 255, 255, 255), box_h=BADGE_H)
         badge.save(os.path.join(od, f"badge-{sid}.png"))
 
         probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
@@ -224,9 +226,10 @@ def make_overlays(script, work):
         d = ImageDraw.Draw(bar)
         d.rectangle([0, 0, bw - 1, bar_h - 1], fill=(18, 20, 24, 175))
         d.rectangle([0, 0, 7, bar_h - 1], fill=BLUE + (255,))
-        y = (bar_h - len(lines) * line_h) // 2 + 2
+        y = (bar_h - len(lines) * line_h) // 2
         for ln in lines:
-            draw_centered(d, bw, y, ln, f, (255, 255, 255, 255))
+            draw_centered(d, bw, y, ln, f, (255, 255, 255, 255),
+                          box_h=line_h)
             y += line_h
         bar.save(os.path.join(od, f"bar-{sid}.png"))
         ov[sid] = {"badge": os.path.join(od, f"badge-{sid}.png"),
@@ -438,9 +441,17 @@ def build(script_path, work, out_path, seed):
                 items.append((kind, path, sd, False, st, sid))
 
     # ---- ffmpeg inputs + per-item filters
+    # Items are xfade-chained in two groups split at the channel intro:
+    # group A ends with the intro (exact duration, no loop tail), group B
+    # starts with the first product; the groups join with a hard cut.
+    ci_idx = next((i for i, it in enumerate(items)
+                   if it[5] == "channel_intro"), None)
+    groups = ([(0, ci_idx), (ci_idx + 1, len(items) - 1)]
+              if ci_idx is not None else [(0, len(items) - 1)])
+    group_last = {g[1] for g in groups}
     inputs, filters = [], []
     for i, (kind, path, slot, is_card, start, sid) in enumerate(items):
-        dur = slot + (T if i < len(items) - 1 else 0)
+        dur = slot + (T if i not in group_last else 0)
         if kind == "image":
             inputs += ["-loop", "1", "-framerate", str(FPS), "-t",
                        f"{dur:.2f}", "-i", path]
@@ -451,15 +462,26 @@ def build(script_path, work, out_path, seed):
                        f"{dur:.2f}", "-i", path]
             filters.append(clip_filter(i, dur))
 
-    # ---- xfade chain
-    cur = "v0"
-    offset = 0.0
-    for i in range(1, len(items)):
-        offset += items[i - 1][2]
-        tr = "fade" if items[i][5] == "channel_intro" else random.choice(TRANSITIONS)
-        filters.append(f"[{cur}][v{i}]xfade=transition={tr}:duration={T}"
-                       f":offset={offset:.2f}[x{i}]")
-        cur = f"x{i}"
+    # ---- xfade chains (one per group), joined by a hard cut
+    group_labels = []
+    for gi, (g0, g1) in enumerate(groups):
+        cur = f"v{g0}"
+        offset = 0.0
+        for i in range(g0 + 1, g1 + 1):
+            offset += items[i - 1][2]
+            tr = ("fade" if items[i][5] == "channel_intro"
+                  else random.choice(TRANSITIONS))
+            lbl = f"x{gi}_{i}"
+            filters.append(f"[{cur}][v{i}]xfade=transition={tr}:duration={T}"
+                           f":offset={offset:.2f}[{lbl}]")
+            cur = lbl
+        group_labels.append(cur)
+    if len(group_labels) == 2:
+        filters.append(f"[{group_labels[0]}][{group_labels[1]}]"
+                       f"concat=n=2:v=1:a=0[base]")
+        cur = "base"
+    else:
+        cur = group_labels[0]
 
     # ---- overlay inputs
     ov_inputs = []

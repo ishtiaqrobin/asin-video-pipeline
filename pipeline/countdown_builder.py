@@ -211,8 +211,12 @@ def make_overlays(script, work):
 
 # ---------------------------------------------------------------- media plan
 def slot_durations(seg_dur):
+    # 5s slots filling the narration length; the last slot takes the
+    # remainder and may be shorter than 5s. A remainder under 1s would
+    # be swallowed by the 0.7s crossfade, so it merges into the
+    # previous slot instead.
     n = max(1, int(seg_dur // SLOT) + (1 if seg_dur % SLOT > 0.01 else 0))
-    if n > 1 and seg_dur - SLOT * (n - 1) < 2.5:
+    if n > 1 and seg_dur - SLOT * (n - 1) < 1.0:
         n -= 1
     slots = [SLOT] * (n - 1) + [seg_dur - SLOT * (n - 1)]
     return slots
@@ -458,12 +462,13 @@ def build(script_path, work, out_path, seed):
                        f":enable='between(t,{s2:.2f},{b:.2f})'[o{n_ov}]")
         cur = f"o{n_ov}"; n_ov += 1
 
-    # channel name first (20-26s of each 100s cycle), then subscribe (34-40s)
+    # channel name first (20-26s of each 100s cycle); subscribe starts
+    # 0.5s after the channel badge finishes (26.5-32.5s)
     filters.append(f"[{cur}][{wm_i}:v]overlay=x='{slide_right(20, 196)}':y={MARGIN}"
                    f":enable='between(mod(t,100),20,26)'[o{n_ov}]")
     cur = f"o{n_ov}"; n_ov += 1
-    filters.append(f"[{cur}][{sb_i}:v]overlay=x='{slide_right(34, 176)}':y={MARGIN}"
-                   f":enable='between(mod(t,100),34,40)'[o{n_ov}]")
+    filters.append(f"[{cur}][{sb_i}:v]overlay=x='{slide_right(26.5, 176)}':y={MARGIN}"
+                   f":enable='between(mod(t,100),26.5,32.5)'[o{n_ov}]")
     cur = f"o{n_ov}"; n_ov += 1
 
     oa, ob = seg_span[[s["id"] for s in script["segments"]

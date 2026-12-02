@@ -55,8 +55,10 @@ are embedded in the output MP4.
 - Slots alternate clip, image, clip, image... Clip windows and images
   are consumed **in order without repeats**; a window or image repeats
   only when the product does not have enough distinct media for the
-  narration length. A short final slot (< 2.5s) merges into the
-  previous one, so slots are 5s except a possible 5–7.5s final slot.
+  narration length. Slots fill the narration length at 5s each; the
+  final slot takes the remainder and may be shorter than 5s (a
+  remainder under 1s merges into the previous slot, since the 0.7s
+  crossfade would swallow it).
 - A legacy explicit `"media": [{"type": "clip"|"image", "src": ...,
   "start": 0}]` list is still accepted and cycled in order.
 - Images are shown **in full** (contain) on a white background —
@@ -74,7 +76,7 @@ are embedded in the output MP4.
 |---|---|---|---|
 | `#N` badge | x=48, y=48 | 104x52 | slides in from left at segment start, out at end |
 | Channel badge (SMART PICKS) | right margin 48, y=48 | 196x40 | slides in from right; shown **first**, 20–26s of each 100s cycle |
-| SUBSCRIBE badge | right margin 48, y=48 | 176x42 | slides in from right; shown **second**, 34–40s of each 100s cycle |
+| SUBSCRIBE badge | right margin 48, y=48 | 176x42 | slides in from right; shown **second**, starting 0.5s after the channel badge ends (26.5–32.5s of each 100s cycle) |
 | Product-name bar | x=48, top y=602 (bottom edge H−70) | text width + 44, h=48 | slides in from left with the badge |
 | Check strip | x=48, y=654 (4px under the bar) | text width + 28, h=28 | slides **up** from the bottom in the segment's final 6s, back down at the end |
 | Outro overlay | full frame | 1280x720 | teal translucent + thanks text over last footage |

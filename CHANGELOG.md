@@ -3,6 +3,15 @@
 All notable changes to this project are recorded here. Versions follow
 [Semantic Versioning](https://semver.org); releases are tagged in git.
 
+## [0.3.1] — 2026-12-02
+
+- Countdown builder: the SUBSCRIBE badge now starts 0.5s after the
+  channel-name badge finishes (20–26s, then 26.5–32.5s of each 100s
+  cycle) instead of appearing in a separate later window.
+- Countdown builder: media slots are exactly 5s and the final slot
+  takes the narration remainder (may be shorter than 5s; sub-1s
+  remainders merge into the previous slot).
+
 ## [0.3.0] — 2026-12-02
 
 - Countdown builder (`pipeline/countdown_builder.py`): Tube Pro-style

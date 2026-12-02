@@ -128,8 +128,8 @@ def wrap_name(draw, text, weight, size, max_w):
 
 
 # ---------------------------------------------------------------- overlays
-def dark_gradient(center_alpha=175, edge_alpha=120):
-    """Full-frame black overlay, ~60% overall, darker at the centre so
+def dark_gradient(center_alpha=240, edge_alpha=200):
+    """Full-frame black overlay, ~88% overall, darker at the centre so
     centred text stays crisp while the background remains visible."""
     sw, sh = 160, 90
     small = Image.new("L", (sw, sh))

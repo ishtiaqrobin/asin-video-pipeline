@@ -3,6 +3,12 @@
 All notable changes to this project are recorded here. Versions follow
 [Semantic Versioning](https://semver.org); releases are tagged in git.
 
+## [0.3.6] — 2026-12-03
+
+- Countdown builder: intro/outro black gradient overlay darkened to
+  ~88% overall (94% centre, 78% edges) at the user's request after
+  reviewing demos at 60% and 78%.
+
 ## [0.3.5] — 2026-12-03
 
 - Countdown builder: the intro title card now plays over the #1

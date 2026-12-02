@@ -128,38 +128,48 @@ def wrap_name(draw, text, weight, size, max_w):
 
 
 # ---------------------------------------------------------------- overlays
+def dark_gradient(center_alpha=175, edge_alpha=120):
+    """Full-frame black overlay, ~60% overall, darker at the centre so
+    centred text stays crisp while the background remains visible."""
+    sw, sh = 160, 90
+    small = Image.new("L", (sw, sh))
+    px = small.load()
+    for y in range(sh):
+        for x in range(sw):
+            dx = (x - sw / 2) / (sw / 2)
+            dy = (y - sh / 2) / (sh / 2)
+            dist = min(1.0, (dx * dx + dy * dy) ** 0.5)
+            px[x, y] = int(center_alpha + (edge_alpha - center_alpha) * dist)
+    alpha = small.resize((W, H), Image.BILINEAR)
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+    img.putalpha(alpha)
+    return img
+
+
 def make_overlays(script, work):
     od = os.path.join(work, "overlays")
     os.makedirs(od, exist_ok=True)
     ov = {}
 
-    # intro title card (full frame, dark blue gradient)
-    card = Image.new("RGB", (W, H))
-    px = card.load()
-    for y in range(H):
-        t = y / H
-        c = (int(8 + 10 * t), int(30 + 25 * t), int(55 + 40 * t))
-        for x in range(0, W, 4):
-            for dx in range(4):
-                px[x + dx, y] = c
+    # intro overlay: 60% black gradient + white title, laid over the
+    # #1 product's clip/image background
+    card = dark_gradient()
     d = ImageDraw.Draw(card)
     lines = script.get("intro_title_lines", ["TOP 5 PICKS"])
     f1 = font("bold", 54)
     y = H // 2 - 90
     for ln in lines:
-        d.text(((W - d.textlength(ln, font=f1)) / 2, y), ln, font=f1,
-               fill=(120, 220, 255))
+        draw_centered(d, W, y, ln, f1, (255, 255, 255, 255))
         y += 70
     sub = script.get("intro_subtitle", "")
     if sub:
         f2 = font("regular", 24)
-        d.text(((W - d.textlength(sub, font=f2)) / 2, y + 8), sub, font=f2,
-               fill=(220, 230, 240))
+        draw_centered(d, W, y + 8, sub, f2, (230, 230, 230, 255))
     card.save(os.path.join(od, "intro-card.png"))
     ov["intro_card"] = os.path.join(od, "intro-card.png")
 
     # outro overlay (full-frame translucent teal + text)
-    out = Image.new("RGBA", (W, H), (0, 105, 110, 165))
+    out = dark_gradient()
     d = ImageDraw.Draw(out)
     f = font("semibold", 30)
     t1 = "Thanks for watching! Check the links in"
@@ -432,7 +442,29 @@ def build(script_path, work, out_path, seed):
             continue
         seg = seg_by_id[sid]
         if seg["type"] == "intro":
-            items.append(("image", ov["intro_card"], d, True, 0.0, sid))
+            prods = [x for x in script["segments"] if x["type"] == "product"]
+            top = next((x for x in prods if x.get("rank") == 1),
+                       prods[-1] if prods else None)
+            kind, path, start = "image", ov["intro_card"], 0.0
+            if top is not None:
+                clips = top.get("clips") or []
+                if clips:
+                    c0 = clips[0]
+                    cs = float(c0.get("start", 0))
+                    ce = float(c0.get("end", cs + d + 2))
+                    start = cs + max(0.0, (ce - cs - d) / 2)
+                    kind = "clip"
+                    path = c0["src"] if os.path.isabs(c0["src"]) else os.path.join(base, c0["src"])
+                elif top.get("images"):
+                    kind = "image"
+                    im0 = top["images"][0]
+                    path = im0 if os.path.isabs(im0) else os.path.join(base, im0)
+                elif top.get("media"):
+                    m0 = top["media"][0]
+                    kind = m0["type"]
+                    start = float(m0.get("start", 0))
+                    path = m0["src"] if os.path.isabs(m0["src"]) else os.path.join(base, m0["src"])
+            items.append((kind, path, d, False, start, sid))
         elif seg["type"] == "outro":
             last = [i for i in items if i[5] != "channel_intro"][-1]
             items.append((last[0], last[1], d, last[3], last[4], sid))
@@ -498,6 +530,7 @@ def build(script_path, work, out_path, seed):
     wm_i = add_ov(ov["watermark"][0])
     sb_i = add_ov(ov["subscribe"][0])
     outro_i = add_ov(ov["outro"])
+    intro_i = add_ov(ov["intro_card"])
     for p in ov_inputs:
         inputs += ["-loop", "1", "-i", p]
     audio_i = len(items) + len(ov_inputs)
@@ -505,6 +538,12 @@ def build(script_path, work, out_path, seed):
 
     # ---- overlay application
     n_ov = 0
+    for seg in script["segments"]:
+        if seg["type"] == "intro":
+            a, b = seg_span[seg["id"]]
+            filters.append(f"[{cur}][{intro_i}:v]overlay=0:0"
+                           f":enable='between(t,{a:.2f},{b:.2f})'[o{n_ov}]")
+            cur = f"o{n_ov}"; n_ov += 1
     for seg in script["segments"]:
         if seg["type"] != "product":
             continue

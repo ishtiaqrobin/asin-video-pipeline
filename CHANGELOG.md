@@ -3,6 +3,15 @@
 All notable changes to this project are recorded here. Versions follow
 [Semantic Versioning](https://semver.org); releases are tagged in git.
 
+## [0.3.5] — 2026-12-03
+
+- Countdown builder: the intro title card now plays over the #1
+  product's clip (centred window) or image with slow zoom, under a
+  60% black gradient overlay (darker at the centre) with white title
+  text, instead of a solid dark background.
+- Countdown builder: the outro overlay is the same 60% black
+  gradient instead of translucent teal.
+
 ## [0.3.4] — 2026-12-02
 
 - Countdown builder: badge, bar and strip text is now ink-centred

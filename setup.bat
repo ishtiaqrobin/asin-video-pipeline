@@ -59,6 +59,9 @@ if not exist template\assets\gsap.min.js (
 )
 if not exist template\assets\roboto-400.woff2 curl.exe -L --fail -o template\assets\roboto-400.woff2 "https://cdn.jsdelivr.net/npm/@fontsource/roboto@5/files/roboto-latin-400-normal.woff2" || exit /b 1
 if not exist template\assets\roboto-700.woff2 curl.exe -L --fail -o template\assets\roboto-700.woff2 "https://cdn.jsdelivr.net/npm/@fontsource/roboto@5/files/roboto-latin-700-normal.woff2" || exit /b 1
+
+if not exist pipeline\fonts mkdir pipeline\fonts
+for %%W in (Bold SemiBold Medium Regular) do if not exist pipeline\fonts\NotoSans-%%W.ttf curl.exe -L --fail -o pipeline\fonts\NotoSans-%%W.ttf "https://github.com/notofonts/noto-fonts/raw/main/hinted/ttf/NotoSans/NotoSans-%%W.ttf" || exit /b 1
 dir /-c template\assets
 
 echo.

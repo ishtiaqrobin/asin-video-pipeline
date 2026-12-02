@@ -77,6 +77,13 @@ fi
 [ -s template/assets/roboto-700.woff2 ] || curl -L --fail -o template/assets/roboto-700.woff2 "https://cdn.jsdelivr.net/npm/@fontsource/roboto@5/files/roboto-latin-700-normal.woff2"
 ls -lh template/assets/
 
+log "Fetching Noto Sans fonts into pipeline/fonts (countdown builder)"
+mkdir -p pipeline/fonts
+for w in Bold SemiBold Medium Regular; do
+  [ -s "pipeline/fonts/NotoSans-$w.ttf" ] || curl -L --fail -o "pipeline/fonts/NotoSans-$w.ttf" "https://github.com/notofonts/noto-fonts/raw/main/hinted/ttf/NotoSans/NotoSans-$w.ttf"
+done
+ls -lh pipeline/fonts/
+
 log "Whisper model + Kokoro smoke test"
 .venv/bin/python pipeline/setup_models.py
 hyperframes doctor 2>&1 | grep -E "Chrome|FFmpeg|Ready" || true

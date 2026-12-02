@@ -3,6 +3,26 @@
 All notable changes to this project are recorded here. Versions follow
 [Semantic Versioning](https://semver.org); releases are tagged in git.
 
+## [0.3.0] — 2026-12-02
+
+- Countdown builder (`pipeline/countdown_builder.py`): Tube Pro-style
+  Top-5 countdown videos — title intro card, channel intro, countdown
+  #5..#1, outro over the last product's footage. Per product: square
+  "#N" badge top-left, product-name bar bottom-left, orange "Check the
+  Links in Description for Best Prices" strip under the bar in the
+  final seconds; SMART PICKS badge then SUBSCRIBE badge top-right
+  (channel name first). Media runs in 5-second slots alternating
+  seller video clip / product image; clip windows and images are used
+  sequentially without repeats (repeats only when a product lacks
+  enough distinct media). Images are shown in full on white with a
+  slow, smooth, centred zoom-in (4x canvas + zoompan, no jitter).
+  Transitions are random ffmpeg xfade effects. Script format and
+  layout: `docs/COUNTDOWN.md`.
+- HyperFrames builder: per-image `"fit": "contain"` (show dimension
+  diagrams and infographics uncropped).
+- setup.sh / setup.bat fetch Noto Sans TTFs into `pipeline/fonts/`
+  for the countdown builder's overlays.
+
 ## [0.2.0] — 2026-12-01
 
 - Multi-image scenes: a scene's `images` list rotates product photos in

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<rect width="1280" height="720" fill="#1a1d21"/>
+<rect x="48" y="48" width="1184" height="624" fill="none" stroke="#ff5252" stroke-dasharray="8 6" stroke-width="2"/>
+<text x="640" y="352" fill="#8a9199" font-family="sans-serif" font-size="26" text-anchor="middle">Product clip / image area</text>
+<text x="640" y="384" fill="#8a9199" font-family="sans-serif" font-size="18" text-anchor="middle">images: full image on white, slow centred zoom-in</text>
+<text x="640" y="30" fill="#ff8a80" font-family="sans-serif" font-size="15" text-anchor="middle">48px safe margin</text>
+<rect x="48" y="48" width="104" height="52" fill="#2196F3" fill-opacity="0.92"/>
+<text x="60" y="80.0" fill="#ffffff" font-family="sans-serif" font-size="15">#5</text>
+<text x="48" y="118" fill="#cfd8dc" font-family="sans-serif" font-size="13" text-anchor="start">Badge 104x52 @ (48,48) — slides in from left</text>
+<rect x="1036" y="48" width="196" height="40" fill="#2196F3" fill-opacity="0.92"/>
+<text x="1048" y="74.0" fill="#ffffff" font-family="sans-serif" font-size="15">SMART PICKS</text>
+<text x="1232" y="106" fill="#cfd8dc" font-family="sans-serif" font-size="13" text-anchor="end">1st: channel badge 20-26s, slides from right</text>
+<rect x="1056" y="118" width="176" height="42" fill="#DC2626" fill-opacity="0.92"/>
+<text x="1068" y="145.0" fill="#ffffff" font-family="sans-serif" font-size="15">SUBSCRIBE</text>
+<text x="1232" y="178" fill="#cfd8dc" font-family="sans-serif" font-size="13" text-anchor="end">2nd: subscribe 34-40s (same spot as above)</text>
+<rect x="48" y="602" width="900" height="48" fill="#121418" fill-opacity="0.92"/>
+<text x="60" y="632.0" fill="#ffffff" font-family="sans-serif" font-size="16">Reynolds Kitchens Air Fryer Liners, Unbleached Parchment Sheets, 50 Ct</text>
+<text x="48" y="668" fill="#cfd8dc" font-family="sans-serif" font-size="13" text-anchor="start">Name bar h=48, bottom H-70, slides from left</text>
+<rect x="48" y="654" width="420" height="28" fill="#E8622C" fill-opacity="0.92"/>
+<text x="60" y="674.0" fill="#ffffff" font-family="sans-serif" font-size="16">Check the Links in Description for Best Prices</text>
+<text x="48" y="700" fill="#cfd8dc" font-family="sans-serif" font-size="13" text-anchor="start">Check strip 4px under bar, slides up from bottom</text>
+</svg>

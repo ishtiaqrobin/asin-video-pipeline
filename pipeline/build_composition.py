@@ -76,7 +76,8 @@ class Builder:
     def scene_images(sc):
         if sc.get("images"):
             return [{"src": im["src"], "anchors": im.get("anchors"),
-                     "effect": im.get("effect"), "label": im.get("label")} for im in sc["images"]]
+                     "effect": im.get("effect"), "label": im.get("label"),
+                     "fit": im.get("fit")} for im in sc["images"]]
         src = sc.get("image") or sc.get("bg_image")
         return [{"src": src}] if src else []
 
@@ -97,14 +98,16 @@ class Builder:
                     label = f"{seg} img{i}" + (f" {im['label']}" if im.get("label") else "")
                     t = self.anchor(seg, im.get("anchors"), dur * i / len(imgs), label)
                 plan.append((t, im.get("effect") or ("kenburns" if i == 0 else "crossfade"),
-                             im.get("label"), im["src"]))
+                             im.get("label"), im["src"], im.get("fit")))
             self.img_plan[seg] = plan
 
     @staticmethod
     def stack_html(sid, plan):
         out = []
-        for i, (_t, _eff, label, src) in enumerate(plan):
+        for i, (_t, _eff, label, src, fit) in enumerate(plan):
             cls = "stack first" if i == 0 else "stack"
+            if fit == "contain":
+                cls += " fit-contain"
             out.append(f'<img class="{cls}" id="{sid}-img{i}" src="{src}" alt="" />')
             if label:
                 out.append(f'<div class="pcap" id="{sid}-cap{i}">{label}</div>')
@@ -305,6 +308,7 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
 .pcard .stack.first, .bg-img .stack.first, .ghost-bg .stack.first, .outro-bg .stack.first { opacity: 1; }
 .pcap { position: absolute; left: 14px; bottom: 14px; padding: 7px 14px; border-radius: 999px; background: rgba(20,22,26,0.78); color: #f5f1ea; font-size: 17px; font-weight: 700; opacity: 0; z-index: 3; }
 .row-thumb { width: 84px; height: 54px; object-fit: cover; border-radius: 8px; vertical-align: middle; margin-right: 16px; }
+.pcard .stack.fit-contain, .pcard img.fit-contain { object-fit: contain; background: #ffffff; }
 """
 
     def scene_html(self):
@@ -325,7 +329,8 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
                 out.append(f'<div id="{self.sid(seg)}-shade" class="clip intro-shade" data-start="{self.scene_start[seg]:.2f}" data-duration="{dur:.2f}" data-track-index="1"></div>')
             if layout in ("product", "specs", "bullets", "text") and self.img_plan.get(seg):
                 plan = self.img_plan[seg]
-                inner = self.stack_html(self.sid(seg), plan) if len(plan) > 1 else f'<img id="{self.sid(seg)}-pimg" src="{plan[0][3]}" alt="" />'
+                fit_cls = ' class="fit-contain"' if plan[0][4] == "contain" else ""
+                inner = self.stack_html(self.sid(seg), plan) if len(plan) > 1 else f'<img id="{self.sid(seg)}-pimg"{fit_cls} src="{plan[0][3]}" alt="" />'
                 out.append(f'<div id="{self.sid(seg)}-pcard" class="clip pcard" data-start="{self.scene_start[seg]:.2f}" data-duration="{dur:.2f}" data-track-index="1" data-layout-allow-overflow>{inner}</div>')
                 if sc.get("pill"):
                     out.append(f'<div id="{self.sid(seg)}-ppill" class="clip ppill" data-start="{self.scene_start[seg] + 0.4:.2f}" data-duration="{dur - 0.4:.2f}" data-track-index="1">{sc["pill"]}</div>')
@@ -368,7 +373,7 @@ html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; backgrou
                 elif sc["layout"] in ("recap", "outro"):
                     lines.append(f'tl.fromTo("#{sid}-bg img", {{ scale: 1.02 }}, {{ scale: 1.12, duration: {dur:.2f}, ease: "none" }}, {self.scene_start[seg]:.2f});')
             elif len(plan) > 1:
-                for i, (t, eff, label, _src) in enumerate(plan):
+                for i, (t, eff, label, _src, _fit) in enumerate(plan):
                     end = plan[i + 1][0] if i + 1 < len(plan) else self.scene_end[seg]
                     span = max(end - t, 0.5)
                     img = f"#{sid}-img{i}"

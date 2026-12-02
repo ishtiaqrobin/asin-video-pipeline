@@ -3,6 +3,7 @@
 models/
 template/assets/gsap.min.js
 template/assets/roboto-*.woff2
+pipeline/fonts/*.ttf
 
 # build outputs
 work/

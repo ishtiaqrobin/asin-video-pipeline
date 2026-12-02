@@ -58,6 +58,28 @@ Idempotent. If setup reports a home-permissions error, run
    affiliate tag, chapter list from scene starts, disclosure). State the
    pre-publish live-link-check limit plainly.
 
+## Countdown videos (Tube Pro-style)
+
+For seller-clip countdown roundups, use `pipeline/countdown_builder.py`
+instead of the HyperFrames flow (full guide: `docs/COUNTDOWN.md`):
+
+- Script: `intro` + one `product` segment per item in countdown order
+  (#5 first, #1 last) + `outro`; optional `channel_intro` clip.
+- Narration formula: "Number N. [product title]. Tired of scrubbing...?"
+  + listing benefits + closing line. Ranking is feature-based; never
+  mention prices or ratings.
+- Per product give `clips` (usable `start`/`end` ranges — trim logo
+  cards and any frames whose claims conflict with the listing, and
+  flag those conflicts) and `images` (best hero first, then dimension
+  diagram / lifestyle / infographic). The builder runs 5s slots
+  alternating clip/image, consuming clip windows and images in order
+  without repeats unless media runs short. Images show in full on
+  white with a slow centred zoom.
+- Build: `.venv/bin/python pipeline/countdown_builder.py --script
+  <script.json> --work <work-dir> --out <video.mp4>`. Verify frames
+  (badge/bar/check positions, zoom smoothness), chapters, loudness,
+  and transcribe a segment against the script before delivering.
+
 ## Limits
 
 - Render with `WORKERS=1` on low-RAM machines (each worker ≈256 MB Chrome).

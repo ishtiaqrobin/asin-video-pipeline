@@ -1,0 +1,23 @@
+{
+  "intro_title_lines": ["AIR FRYER PAPER LINERS", "5 BEST PICKS FOR 2026"],
+  "intro_subtitle": "Discover the best products for your lifestyle.",
+  "channel_intro": "assets/channel-intro.mp4",
+  "voice": "af_heart",
+  "segments": [
+    {"id": "01_intro", "type": "intro", "chapter": "Intro",
+     "text": "Air Fryer paper liners, five best picks for 2026. Discover the best products for your lifestyle. We've curated the top selections just for you."},
+    {"id": "02_p5", "type": "product", "rank": 5,
+     "chapter": "#5 Reynolds Kitchens Liners",
+     "name": "Reynolds Kitchens Air Fryer Liners, Unbleached Parchment Sheets, 50 Ct",
+     "text": "Number five. Reynolds Kitchens Air Fryer Liners, unbleached parchment sheets, fifty count. Tired of scrubbing baked-on grease out of your air fryer basket? You get fifty unbleached parchment sheets, pre-cut to fit most round and square baskets. Just drop one in, load your food, cook, and toss the mess away.",
+     "clips": [{"src": "assets/reynolds-clip.mp4", "start": 2.5, "end": 13.5}],
+     "images": ["assets/reynolds-main.jpg", "assets/reynolds-dims.jpg"]},
+    {"id": "03_p4", "type": "product", "rank": 4,
+     "chapter": "#4 Example Round Liners",
+     "name": "125Pcs Air Fryer Liners Disposable Parchment Paper",
+     "text": "Number four. One hundred twenty-five piece disposable parchment liners. Tired of scrubbing crumbs and grease? Just lift the liner out and toss it. Cleanup takes seconds, and with one hundred twenty-five liners in the pack you are set for a long time.",
+     "images": ["assets/round-main.jpg", "assets/round-lift.jpg"]},
+    {"id": "04_outro", "type": "outro", "chapter": "Final Thoughts",
+     "text": "Thanks for watching. Check the links in description for more details and best prices."}
+  ]
+}

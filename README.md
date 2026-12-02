@@ -22,6 +22,10 @@ and Roboto for type. See [THIRD_PARTY.md](THIRD_PARTY.md).
   with rank badge, spec cards and a product image card, a recap scene, outro.
 - **Single-product reviews**: intro, key-specs grid, feature bullets, a
   reality-check scene, pros & cons, verdict, outro.
+- **Countdown videos** (Tube Pro-style): title card, channel intro, #5..#1
+  countdown over seller clips + product images in 5-second alternating
+  slots, rank/name/check-description badges, outro. See
+  `docs/COUNTDOWN.md`.
 - Spec cards and chips appear **when the narration mentions them** (Whisper
   word timestamps drive the animation timing).
 - 1280×720 H.264 + AAC, loudness-normalized voice (-16 LUFS), embedded
@@ -124,9 +128,10 @@ pipeline/
   render.sh               check -> render -> chapters -> verify
   make_video.sh           end-to-end driver
   make_placeholders.py    demo product images
+  countdown_builder.py    Tube Pro-style countdown videos (ffmpeg xfade)
 template/                 HyperFrames project scaffold (assets filled by setup)
 examples/                 burr-coffee-grinders (roundup), single-product
-docs/                     WORKFLOW.md, ARCHITECTURE.md, TROUBLESHOOTING.md
+docs/                     WORKFLOW.md, ARCHITECTURE.md, TROUBLESHOOTING.md, COUNTDOWN.md
 SKILL.md                  Muse agent playbook
 ```
 

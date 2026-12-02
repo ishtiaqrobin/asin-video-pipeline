@@ -65,8 +65,8 @@ are embedded in the output MP4.
   portrait/square photos get white pillarbox sides — with a slow,
   smooth, centred zoom-in (6% over the slot; 4x canvas + zoompan so
   there is no jitter or drift). Landscape clips play fullscreen.
-- `channel_intro` is optional; when present it plays (silent) between
-  the title card and product #5.
+- `channel_intro` is optional; when present it plays between the
+  title card and product #5, keeping its own audio track when it has one.
 
 ## Screen layout (1280x720)
 

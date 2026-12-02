@@ -355,10 +355,20 @@ def build(script_path, work, out_path, seed):
     seg_span = {sid: (a, b) for sid, a, b in timeline}
 
     # ---- audio track
+    def has_audio(path):
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a",
+                            "-show_entries", "stream=codec_type", "-of",
+                            "csv=p=0", path], capture_output=True, text=True)
+        return "audio" in r.stdout
+
     parts = []
     for sid, a, b in timeline:
         d = b - a
-        if sid == "channel_intro":
+        if sid == "channel_intro" and ci_path and has_audio(ci_path):
+            p = os.path.join(work, "pad-channel_intro.wav")
+            run(["ffmpeg", "-y", "-v", "error", "-i", ci_path, "-vn", "-af",
+                 f"apad=whole_dur={d:.2f},aresample=48000", p])
+        elif sid == "channel_intro":
             p = os.path.join(work, f"sil-{d:.2f}.wav")
             if not os.path.exists(p):
                 run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",

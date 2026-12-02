@@ -3,6 +3,11 @@
 All notable changes to this project are recorded here. Versions follow
 [Semantic Versioning](https://semver.org); releases are tagged in git.
 
+## [0.3.2] — 2026-12-02
+
+- Countdown builder: the channel-intro clip now keeps its own audio
+  track (previously replaced with silence).
+
 ## [0.3.1] — 2026-12-02
 
 - Countdown builder: the SUBSCRIBE badge now starts 0.5s after the

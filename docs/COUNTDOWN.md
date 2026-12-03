@@ -65,10 +65,16 @@ are embedded in the output MP4.
   portrait/square photos get white pillarbox sides — with a slow,
   smooth, centred zoom-in (6% over the slot; 4x canvas + zoompan so
   there is no jitter or drift). Landscape clips play fullscreen.
+- Clip `start`/`end` ranges are the *usable* part of each seller
+  clip: choose them to exclude packshots, brand cards and
+  listing-conflicting overlays, keeping cooking/lifestyle footage.
+  The intro background takes a centred window of the #1 product's
+  first clip range, so a clean range keeps the winner unspoiled.
 - `channel_intro` is optional; when present it plays between the
   title card and product #5, keeping its own audio track when it has
-  one. The first product starts with a hard cut right after the intro
-  ends — no transition effect at that junction.
+  one. Hard cuts on both sides of the intro: the title card cuts
+  straight to the logo, and the first product starts right after the
+  intro ends — no transition effect at either junction.
 
 ## Screen layout (1280x720)
 

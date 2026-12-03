@@ -473,13 +473,16 @@ def build(script_path, work, out_path, seed):
                 items.append((kind, path, sd, False, st, sid))
 
     # ---- ffmpeg inputs + per-item filters
-    # Items are xfade-chained in two groups split at the channel intro:
-    # group A ends with the intro (exact duration, no loop tail), group B
-    # starts with the first product; the groups join with a hard cut.
+    # Items are xfade-chained in groups split at the channel intro:
+    # hard cuts on BOTH sides of the intro (no transition into or out
+    # of it), so the intro item keeps its exact duration with no loop
+    # tail and the title card cuts straight to the logo.
     ci_idx = next((i for i, it in enumerate(items)
                    if it[5] == "channel_intro"), None)
-    groups = ([(0, ci_idx), (ci_idx + 1, len(items) - 1)]
+    groups = ([(0, ci_idx - 1), (ci_idx, ci_idx),
+               (ci_idx + 1, len(items) - 1)]
               if ci_idx is not None else [(0, len(items) - 1)])
+    groups = [g for g in groups if g[0] <= g[1]]
     group_last = {g[1] for g in groups}
     inputs, filters = [], []
     for i, (kind, path, slot, is_card, start, sid) in enumerate(items):
@@ -501,16 +504,15 @@ def build(script_path, work, out_path, seed):
         offset = 0.0
         for i in range(g0 + 1, g1 + 1):
             offset += items[i - 1][2]
-            tr = ("fade" if items[i][5] == "channel_intro"
-                  else random.choice(TRANSITIONS))
+            tr = random.choice(TRANSITIONS)
             lbl = f"x{gi}_{i}"
             filters.append(f"[{cur}][v{i}]xfade=transition={tr}:duration={T}"
                            f":offset={offset:.2f}[{lbl}]")
             cur = lbl
         group_labels.append(cur)
-    if len(group_labels) == 2:
-        filters.append(f"[{group_labels[0]}][{group_labels[1]}]"
-                       f"concat=n=2:v=1:a=0[base]")
+    if len(group_labels) > 1:
+        joined = "".join(f"[{g}]" for g in group_labels)
+        filters.append(f"{joined}concat=n={len(group_labels)}:v=1:a=0[base]")
         cur = "base"
     else:
         cur = group_labels[0]

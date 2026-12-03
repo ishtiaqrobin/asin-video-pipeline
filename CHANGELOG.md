@@ -3,6 +3,14 @@
 All notable changes to this project are recorded here. Versions follow
 [Semantic Versioning](https://semver.org); releases are tagged in git.
 
+## [0.3.7] — 2026-12-03
+
+- Countdown builder: removed the fade into the channel intro — hard
+  cuts on both sides of the intro now (title card -> logo -> first
+  product), matching the existing cut after the intro.
+- Docs: clip usable ranges should exclude packshots/brand cards so
+  the intro background window stays cooking/lifestyle footage.
+
 ## [0.3.6] — 2026-12-03
 
 - Countdown builder: intro/outro black gradient overlay darkened to

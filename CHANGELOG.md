@@ -3,6 +3,34 @@
 All notable changes to this project are recorded here. Versions follow
 [Semantic Versioning](https://semver.org); releases are tagged in git.
 
+## [0.4.0] — 2026-12-06
+
+- Full-automation pipeline packaged into the repo under `automation/`:
+  Drive queue processor (intake, relevance/media validation, dp-gate
+  awareness, packaging, scheduling, audit-sheet sync, Drive zip
+  trash), description builder, schedule planner, and the YouTube
+  uploader (OAuth PKCE connect, resumable upload, thumbnails,
+  playlists, catalog + related picker, quota ledger), with all test
+  suites.
+- New `automation/config.py` + `config.example.json`: every
+  channel-specific value (channel name, affiliate tag, website line,
+  audit sheet, Drive folder, timezones, publish slots, playlists,
+  clusters, category) is config-driven, so another channel can run
+  the pipeline by filling in `config.json`. Defaults reproduce the
+  reference channel; `audit_sheet_id` has no default and fails with a
+  setup message until configured.
+- New docs: `docs/SETUP-AUTOMATION.md` (Cloud project, YouTube Data
+  API v3, OAuth consent + Desktop client, connect flow, audit sheet
+  schema, quota model, first-run checklist), `docs/ZIP-FORMAT.md`
+  (products.json schema + gate verdicts + info.txt fallback), and
+  `docs/CRONS.md` (three daily queue-run templates).
+- SKILL.md gains a "Full automation" section: gate policy, media
+  discipline (ffprobe videos, exclusion rules), honest framing of
+  kits/duplicates/piece-count conflicts, thumbnail/package rules,
+  and stop conditions.
+- `.gitignore` now covers `automation/config.json`, credentials,
+  queue/uploader state, catalog, and build outputs.
+
 ## [0.3.7] — 2026-12-03
 
 - Countdown builder: removed the fade into the channel intro — hard

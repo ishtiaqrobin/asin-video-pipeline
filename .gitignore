@@ -18,3 +18,13 @@ __pycache__/
 
 # os/editor
 .DS_Store
+
+# automation runtime state — never commit
+automation/config.json
+automation/youtube-uploader/credentials/
+automation/youtube-uploader/.pkce_verifier
+automation/youtube-uploader/uploader_state.json
+automation/youtube-uploader/catalog.json
+automation/drive-queue/queue_state.json
+automation/drive-queue/work/
+outputs/

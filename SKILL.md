@@ -88,3 +88,97 @@ instead of the HyperFrames flow (full guide: `docs/COUNTDOWN.md`):
   price/stock.
 - See `docs/TROUBLESHOOTING.md` for the full pitfall list (digit-leading
   IDs, missing audio id = silent render, theme colors, anchor fallbacks).
+
+## Full automation (Drive zip → scheduled video)
+
+The `automation/` folder runs the whole chain hands-off: Drive intake
+→ validation → countdown build → private upload → scheduling → audit
+row → Drive zip trash. Setup: `docs/SETUP-AUTOMATION.md`; zip
+contract: `docs/ZIP-FORMAT.md`; scheduled runs: `docs/CRONS.md`.
+Channel-specific values live in `automation/config.json` (copy
+`config.example.json`) — never hardcode a channel name, affiliate
+tag, sheet ID, or slot list into code or scripts.
+
+### Gate policy
+
+- A zip is gate-verified only when every product's dp-Verify verdict
+  is `ok`. Auto-schedule only validated + gate-verified videos.
+- A gate-collected zip with any non-ok ASIN stays private in
+  `awaiting_asin_check`; list its ASINs for the owner's verify pass.
+  The scraper's override keeps a failed ASIN in the zip but its
+  status stays non-ok — it never auto-schedules.
+- Pre-gate zips (collected before the gate existed) schedule only
+  when the owner explicitly exempts the slug (`--force-keyword`).
+  The exemption list is empty by default.
+- Audit row first, Drive trash second: trash the used zip only after
+  the schedule read-back confirms `publishAt` and the audit row is
+  written. Used zips are never reprocessed.
+
+### Media discipline (supplied inputs are primary)
+
+- Read each zip's own structure; do not assume it matches a template.
+  Supplied images + About/Product information are the primary spec
+  source — still sanity-check suspicious numbers and flag conflicts.
+- ffprobe every product "video": some are still JPEGs of wrong
+  products. Exclude wrong-product/wrong-variant stills and clips;
+  the segment goes images-only instead.
+- Exclude claim-badge images ("#1 brand", star badges), brand
+  cards/logo frames, presenter talking-head windows, packshot end
+  cards, and images showing contents the listing does not include.
+  Slice clips only from usable ranges; name every exclusion in the
+  delivery report.
+- Regenerate an image only when it is too small, watermarked,
+  covered in heavy banner text, or the wrong colour/variant; model
+  the replacement closely on the supplied reference and report which
+  images were regenerated. AI visuals are representative, never
+  official product photos — say so plainly.
+- Show dimension diagrams contain-fit so measurements stay readable.
+
+### Honest framing
+
+- Verify every piece count against the contents list (vessels + lids
+  + utensils exactly as listed). When a title count conflicts with
+  contents, rank and frame by the contents and flag the conflict —
+  never repeat a count the contents do not support.
+- Kits that include a leveler (or similar) are framed as kits, not
+  standalone tools; never claim a kit's other contents as features
+  of the headline tool.
+- Duplicate-title listings: state plainly they are the same listing
+  family and differentiate only on real spec differences present in
+  the supplied info — never invent differences. Flag the ASIN the
+  owner must dp-check first.
+- Listing conflicts (bullet copy vs title, size labels, oven limits)
+  are stated in narration/description where they matter, with the
+  safer reading used for claims.
+
+### Script, thumbnail, package
+
+- Narration: "Number N. [short name]. Tired of ...?" + 3–4 benefit
+  lines from supplied specs only; feature-based ranking; no prices,
+  no ratings, no first-person use claims; materials described as the
+  images show.
+- Thumbnail: AI-generated representative visual modelled on the #1
+  product, English text, 16:9, no solid-colour background (dark
+  behind light products, light behind dark), no people/hands;
+  view-verify readability at thumbnail size.
+- Package: `make-package` builds the description (hook, ranked ✅
+  list with tagged dp links, chapters from the render timeline, SEO
+  paragraph from real specs, related picks, keywords, hashtags,
+  affiliate + AI disclosures) and a pinned-comment draft. Watch for
+  broken auto SEO text or junk tags — rewrite from real specs before
+  upload.
+- Verify the render before upload: ffprobe 1280×720 + chapters,
+  loudness ≈ −16.5 dB mean, frames at intro junctions, each product
+  start/middle, badge times, outro. Fix and re-render once on
+  failure; never upload a failed render.
+
+### Stop conditions
+
+- YouTube `invalid_grant` → stop upload/schedule, report that fresh
+  consent (`connect`) is needed; intake/builds may continue.
+- Quota exhausted (≥100% of any bucket) → stop scheduling, report;
+  warn at 80%.
+- Render verification failure after one re-render → skip the video,
+  leave it `assets_ready` with a failure note, report.
+- End screens, cards and pinned comments are not API-settable —
+  remind the owner per scheduled video (draft in `youtube.json`).

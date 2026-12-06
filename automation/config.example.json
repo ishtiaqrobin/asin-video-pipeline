@@ -1,0 +1,327 @@
+{
+  "channel_name": "YOUR_CHANNEL_NAME",
+  "amazon_tag": "YOUR_AMAZON_TAG",
+  "website_line": "🌐 For more guides, visit: https://YOUR_WEBSITE",
+  "niche_label": "kitchen",
+  "language": "en",
+  "category_id": 26,
+  "audit_sheet_id": "YOUR_AUDIT_SHEET_ID",
+  "audit_tab": "Audit Log",
+  "drive_folder_name": "Video Inputs",
+  "drive_folder_id_fallback": "",
+  "primary_timezone": "Asia/Dhaka",
+  "primary_tz_label": "BD",
+  "secondary_timezone": "America/New_York",
+  "secondary_tz_label": "ET",
+  "publish_slots": [
+    "17:30",
+    "18:30",
+    "19:30",
+    "20:30",
+    "21:30",
+    "22:30",
+    "00:00",
+    "01:30",
+    "04:30",
+    "06:30"
+  ],
+  "max_per_day": 10,
+  "schedule_start_date": "2026-12-13",
+  "uploader_dir": "",
+  "builder_dir": "",
+  "channel_intro_path": "",
+  "youtube_project": "YOUR_CLOUD_PROJECT",
+  "keywords_tail": [
+    "kitchen essentials",
+    "amazon kitchen finds"
+  ],
+  "hashtags_tail": [
+    "#KitchenEssentials",
+    "#KitchenGadgets",
+    "#AmazonFinds"
+  ],
+  "default_cluster": "kitchen-gadgets",
+  "clusters": [
+    [
+      "small-appliances",
+      [
+        "air fryer",
+        "slow cooker",
+        "instant pot",
+        "pressure cooker",
+        "rice cooker",
+        "ice cream maker",
+        "yogurt maker",
+        "bread maker",
+        "food processor",
+        "stand mixer",
+        "electric kettle",
+        "egg cooker",
+        "egg bite",
+        "sandwich maker",
+        "waffle maker",
+        "pizzelle",
+        "slushie",
+        "blender",
+        "juicer",
+        "toaster",
+        "microwave",
+        "appliance",
+        "machine"
+      ]
+    ],
+    [
+      "grilling-outdoor",
+      [
+        "turkey fryer",
+        "kamado",
+        "grill",
+        "smoker",
+        "bbq",
+        "barbecue",
+        "charcoal",
+        "griddle",
+        "fire starter"
+      ]
+    ],
+    [
+      "coffee-tea",
+      [
+        "coffee",
+        "espresso",
+        "french press",
+        "tea",
+        "teapot",
+        "frother",
+        "kettle",
+        "pour over",
+        "cold brew",
+        "moka"
+      ]
+    ],
+    [
+      "knives-cutlery",
+      [
+        "knife",
+        "knives",
+        "cleaver",
+        "sharpener",
+        "cutting board",
+        "shears",
+        "scissors",
+        "nakiri",
+        "carving",
+        "cutlery",
+        "honing",
+        "whetstone"
+      ]
+    ],
+    [
+      "drinkware-bar",
+      [
+        "cocktail",
+        "champagne",
+        "wine glass",
+        "flute",
+        "tumbler",
+        "mug",
+        "glass",
+        "glasses",
+        "decanter",
+        "shaker",
+        "bartender",
+        "pitcher",
+        "carafe",
+        "drinkware",
+        "cup",
+        "pint"
+      ]
+    ],
+    [
+      "tableware-dining",
+      [
+        "dinnerware",
+        "cereal bowl",
+        "soup bowl",
+        "bowl",
+        "plate",
+        "platter",
+        "placemat",
+        "napkin",
+        "flatware",
+        "silverware",
+        "serving",
+        "tableware",
+        "dining",
+        "trivet"
+      ]
+    ],
+    [
+      "bakeware",
+      [
+        "bakeware",
+        "cake pan",
+        "loaf pan",
+        "muffin",
+        "bundt",
+        "pie dish",
+        "pie pan",
+        "scone",
+        "jelly roll",
+        "baking pan",
+        "baking dish",
+        "bread cloche",
+        "cloche",
+        "cookie sheet",
+        "sheet pan",
+        "springform",
+        "ramekin",
+        "baking"
+      ]
+    ],
+    [
+      "baking-tools",
+      [
+        "churro",
+        "piping",
+        "cookie press",
+        "cake leveler",
+        "leveler",
+        "turntable",
+        "pie weights",
+        "decorating",
+        "gingerbread",
+        "cake pop",
+        "mold",
+        "mould",
+        "whisk",
+        "rolling pin",
+        "spatula",
+        "pastry",
+        "fondant",
+        "icing",
+        "spritz",
+        "cookie cutter"
+      ]
+    ],
+    [
+      "cookware",
+      [
+        "cookware",
+        "skillet",
+        "saucepan",
+        "dutch oven",
+        "wok",
+        "tagine",
+        "roaster",
+        "frying pan",
+        "cast iron",
+        "pan",
+        "pot",
+        "stockpot",
+        "griddle pan",
+        "sauce pot"
+      ]
+    ],
+    [
+      "storage-organization",
+      [
+        "organizer",
+        "organization",
+        "storage",
+        "container",
+        "canister",
+        "jar",
+        "rack",
+        "holder",
+        "dispenser",
+        "drawer",
+        "shelf",
+        "pantry",
+        "spice jar"
+      ]
+    ],
+    [
+      "kitchen-gadgets",
+      [
+        "gadget",
+        "peeler",
+        "slicer",
+        "opener",
+        "press",
+        "tool",
+        "gadget",
+        "scoop",
+        "grater",
+        "zester",
+        "masher",
+        "strainer",
+        "colander",
+        "tongs",
+        "thermometer",
+        "scale"
+      ]
+    ]
+  ],
+  "adjacent_clusters": {
+    "cookware": [
+      "bakeware",
+      "knives-cutlery",
+      "grilling-outdoor"
+    ],
+    "bakeware": [
+      "baking-tools",
+      "cookware"
+    ],
+    "baking-tools": [
+      "bakeware",
+      "cookware"
+    ],
+    "knives-cutlery": [
+      "cookware",
+      "kitchen-gadgets"
+    ],
+    "coffee-tea": [
+      "small-appliances",
+      "drinkware-bar"
+    ],
+    "tableware-dining": [
+      "drinkware-bar",
+      "storage-organization"
+    ],
+    "drinkware-bar": [
+      "tableware-dining",
+      "coffee-tea"
+    ],
+    "storage-organization": [
+      "kitchen-gadgets",
+      "tableware-dining"
+    ],
+    "small-appliances": [
+      "kitchen-gadgets",
+      "coffee-tea"
+    ],
+    "grilling-outdoor": [
+      "cookware",
+      "kitchen-gadgets"
+    ],
+    "kitchen-gadgets": [
+      "small-appliances",
+      "storage-organization",
+      "knives-cutlery"
+    ]
+  },
+  "playlists": {
+    "cookware": "Cookware & Bakeware",
+    "bakeware": "Baking Essentials",
+    "baking-tools": "Baking Essentials",
+    "knives-cutlery": "Kitchen Gadgets & Tools",
+    "coffee-tea": "Coffee & Tea",
+    "tableware-dining": "Tableware & Dining",
+    "drinkware-bar": "Tableware & Dining",
+    "storage-organization": "Kitchen Storage & Organization",
+    "small-appliances": "Small Appliances",
+    "grilling-outdoor": "Kitchen Gadgets & Tools",
+    "kitchen-gadgets": "Kitchen Gadgets & Tools"
+  }
+}

@@ -99,6 +99,47 @@ Two worked examples are included:
 - [`examples/single-product/`](examples/single-product/) — a single-product
   honest-review template (replace the example specs with verified ones).
 
+## Full pipeline (Drive zip → scheduled video)
+
+Beyond single renders, the repo ships the complete automation chain
+used to run a channel hands-off:
+
+```
+gate-verified zip in Google Drive
+  -> intake + relevance/media validation (dp-gate aware)
+  -> countdown build (narration, thumbnail, render, verify)
+  -> private upload (thumbnail, playlist, processing read-back)
+  -> scheduling (timezone slots + jitter + conflict avoidance)
+  -> audit Google Sheet row
+  -> used Drive zip trashed (30-day recoverable)
+```
+
+- Code: [`automation/`](automation/) — `drive-queue/` (intake,
+  validation, packaging, scheduling, audit, cleanup),
+  `youtube-uploader/` (OAuth PKCE connect, resumable upload,
+  playlists, catalog, related picker, quota ledger), and
+  `config.py` + `config.example.json` (every channel-specific value:
+  channel name, affiliate tag, audit sheet, timezones, slots,
+  playlists).
+- Setup: [`docs/SETUP-AUTOMATION.md`](docs/SETUP-AUTOMATION.md) —
+  Google Cloud project, YouTube Data API v3, OAuth consent + Desktop
+  client, `connect` flow, audit sheet schema, Drive folder, quota
+  model, first-run checklist.
+- Zip contract: [`docs/ZIP-FORMAT.md`](docs/ZIP-FORMAT.md) —
+  `products.json` schema, gate verdicts, `info.txt` fallback.
+- Scheduled runs: [`docs/CRONS.md`](docs/CRONS.md) — three daily
+  queue-run templates (07:00 / 13:00 / 19:00) with safety rails.
+- Tests: `python3 automation/test_config.py`,
+  `python3 automation/drive-queue/test_automation.py`,
+  `python3 automation/drive-queue/test_queue.py`,
+  `python3 automation/youtube-uploader/test_uploader.py`.
+
+Quickstart: copy `automation/config.example.json` to
+`automation/config.json`, fill in your channel values, follow
+`docs/SETUP-AUTOMATION.md`, drop a gate-verified zip in the Drive
+intake folder, and run
+`python3 automation/drive-queue/queue_processor.py intake`.
+
 ## Using it with Muse (AI agent)
 
 Copy [`SKILL.md`](SKILL.md) into your Muse custom skills
@@ -121,6 +162,10 @@ output, and deliver the MP4.
 
 ```
 setup.sh                  one-time installer (+ smoke test)
+automation/
+  config.py               channel config loader (+ config.example.json)
+  drive-queue/            Drive intake, validation, packaging, scheduling, audit
+  youtube-uploader/       OAuth upload, playlists, catalog, related picker
 pipeline/
   synth.py                Kokoro voiceover + loudness normalization
   word_times.py           Whisper word timestamps
@@ -131,7 +176,8 @@ pipeline/
   countdown_builder.py    Tube Pro-style countdown videos (ffmpeg xfade)
 template/                 HyperFrames project scaffold (assets filled by setup)
 examples/                 burr-coffee-grinders (roundup), single-product
-docs/                     WORKFLOW.md, ARCHITECTURE.md, TROUBLESHOOTING.md, COUNTDOWN.md
+docs/                     WORKFLOW.md, ARCHITECTURE.md, TROUBLESHOOTING.md, COUNTDOWN.md,
+                          SETUP-AUTOMATION.md, ZIP-FORMAT.md, CRONS.md
 SKILL.md                  Muse agent playbook
 ```
 
